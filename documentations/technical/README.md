@@ -30,6 +30,7 @@ Start with the system overview, then the feature that you are changing. The data
 | [Data model](./17-data-model.md) | All 28 tables, the entity-relationship diagrams, and every foreign key |
 | [Optimizations](./18-optimizations.md) | Indexes, N+1 removal, caching, pagination |
 | [Architecture diagram](./19-architecture-diagram.md) | Full-system diagram for Miro |
+| [AI reel generator system design](./20-ai-reel-generator-system-design.md) | Research HLD/LLD/DB for embeddings + template/song matching + reel assembly (not implemented) |
 
 ## Stack at a glance
 
