@@ -706,3 +706,124 @@ Keep reel workers off the request thread of `server.cjs`. Rendering on the API p
 ## 16. Summary architecture in one paragraph
 
 User media is fingerprinted into embeddings and labels (on-device or cloud). A job aggregates those fingerprints into a vibe. The matcher retrieves the best template recipe and compatible licensed song using cosine similarity plus hard slot constraints. A caster fills template roles with the user’s clips. A deterministic planner emits a TimelinePlan JSON. An optional LLM fills text slots. A renderer turns the plan into an MP4 draft for preview and share. This is an **AI retrieval + editing system**, not an end-to-end generative-video system, which is why it is the feasible low–medium cost v1.
+
+---
+
+## 17. Can 500 input→output reels train a model? (supervised learning)
+
+### Short answer
+
+**500 finished reels + their inputs is useful, but not enough to train a general “reel generator model” end-to-end.**  
+It is enough to bootstrap **templates + a small supervised ranker/classifier** on top of frozen embeddings. That matches the cost-efficient architecture.
+
+### What each training target needs
+
+| Learning target | 500 pairs enough? | Why |
+|---|---|---|
+| Train generative video model from scratch | **No** | Needs orders of magnitude more data + huge compute |
+| Fine-tune large video/LLM editor end-to-end | **Usually no** | Overfits; expensive; fragile generalization |
+| Author / cluster templates from outputs | **Yes** | 500 can yield dozens of reusable recipes after curation |
+| Supervised **template ranker** (pick template id) | **Yes, as v1** | Classic ML / small MLP on frozen features |
+| Supervised **song ranker** / mood classifier | **Yes, as v1** | Same; freeze audio/text embeddings |
+| Shot-role classifier head | **Maybe** | Works if labels are clean; still benefit from more data |
+| Clip→slot casting policy | **Weak alone** | Better as rules + ranker; improve with user edit feedback later |
+| Caption LLM fine-tune | **Optional / often unnecessary** | Prompting + 500 exemplars in eval set is cheaper |
+
+### Correct way to use 500 pairs
+
+Treat each example as:
+
+```text
+inputs:  media set (+ optional trip metadata)
+output:  final reel
+derive:  cut list, slot roles, duration pattern, vibe, song mood, text style
+```
+
+Then do **supervised learning only on decision heads**, not on pixel generation:
+
+1. Freeze a pretrained embedding model (do not train this from 500 clips)
+2. From each finished reel, extract a **TimelinePlan-like label** (cuts, roles, template family, song mood)
+3. Train small models:
+   - `P(template_family | job_vibe, media_stats)`
+   - `P(song_mood_bin | job_vibe)`
+   - optional `P(role | clip_embedding)`
+4. Keep assembly/render rule-based
+5. Hold out ~20% (100) for evaluation; never train on those
+
+### Data quality > data count
+
+500 high-quality, diverse, rights-clean pairs beat 5,000 noisy ones. Requirements:
+
+- clear mapping from source clips → final timeline
+- diverse vibes (not 500 beach montages only)
+- consistent annotation of roles/templates
+- licensed songs or mood proxies you can legally reuse
+
+### Learning after launch (better than only 500 offline pairs)
+
+Online supervision is cheaper and stronger:
+
+- user keeps / publishes draft ⇒ positive
+- user swaps template/song/clips ⇒ preference pairs
+- user deletes draft ⇒ negative
+
+This becomes continuous **learning-to-rank** improvement without training a generative model.
+
+### Practical recommendation
+
+- **Do not** plan v1 around “train our own reel generation model on 500 examples.”
+- **Do** use 500 to: build template catalog, evaluate matcher, train small ranking heads.
+- Revisit heavier fine-tuning only after you have **tens of thousands** of accepted plans or clear failure modes that rules cannot fix.
+
+---
+
+## 18. Cost efficiency & freemium economics
+
+### Cost order (cheapest → most expensive per job)
+
+1. Cached embeddings reuse — ~$0 marginal
+2. Vector search + matching CPU — near $0
+3. Rule-based caption fallback — $0
+4. Short LLM caption call — cents or less
+5. Video render/transcode — **main bill**
+6. Generative video — excluded from free tier core
+
+### Architecture choices that keep free tier affordable
+
+1. **Retrieval + templates, not generative video core**
+2. **Embed once per media / model version; never re-embed on every regenerate**
+3. **On-device embeddings when possible** (shift CPU off your bill)
+4. **LLM optional + hard capped** (or free tier uses rule captions only)
+5. **Short default duration** (e.g. 10–15s) on free tier
+6. **Resolution/bitrate caps** on free renders (e.g. 720p)
+7. **Async quotas** so abuse cannot spawn unbounded FFmpeg
+8. **Deterministic re-render from stored plan** when only text changes
+9. **Fallback template** that skips expensive beat-sync polish if needed
+10. **Catalog songs** you host/compress once; don’t call paid music AI per job
+
+### Suggested freemium levers (product + systems)
+
+| Lever | Free | Paid |
+|---|---|---|
+| Reels / day or / month | low cap (e.g. 3–7) | higher / unlimited soft cap |
+| Max media per job | 8–12 | 20–30 |
+| Output length | 15s | 30–60s |
+| Resolution | 720p | 1080p |
+| LLM captions | off or 1x | on |
+| Template pack | basic set | premium packs |
+| Priority render queue | best-effort | priority |
+| Watermark | optional free watermark | none |
+
+### Control-plane requirements (must-have for free feature)
+
+- per-user daily job + render seconds budget in Redis/Postgres
+- reject at API before enqueue when budget exceeded
+- worker concurrency limits + circuit breaker on render queue depth
+- cost metrics: `$/READY job`, render-seconds, LLM tokens, cache hit rate
+- degrade gracefully: still return plan preview even if render budget exhausted
+
+### Why this approach stays optimized for you as operator
+
+You mainly pay for **render minutes** and rare **LLM tokens**, not for training GPUs or per-user generative video APIs.  
+500 example reels improve **matching quality** without forcing an expensive custom model training loop.  
+Freemium converts the expensive dimensions (seconds rendered, resolution, LLM, priority) into paid upgrades while free users still get value from the cheap path: embeddings + similarity + templates.
