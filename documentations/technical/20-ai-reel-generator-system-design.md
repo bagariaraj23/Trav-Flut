@@ -689,17 +689,205 @@ MP4 draft, user overrides.
 
 ---
 
-## 15. Suggested ownership inside TripThread monorepo (when implementing later)
+## 15. Monorepo layout (separate components, shared schema)
+
+Stay in the TripThread monorepo, but isolate reel code as its own packages/processes. **One Prisma schema / one Postgres** remains shared.
 
 ```text
-src/lib/reels/           # API-facing domain services
-scheduler or workers/    # async stages (separate process recommended)
-prisma/schema.prisma     # new tables above
-mobile/lib/reels/        # job UX, optional on-device features
-documentations/technical/20-... (this file)
+TripThread/
+├── prisma/schema.prisma              # shared DB including reel_* tables
+├── src/                              # existing Next API
+│   └── app/api/reels/                # thin HTTP adapters only
+├── packages/                         # (or top-level folders if you prefer no workspace yet)
+│   ├── reel-core/                    # pure TS: types, scoring, casting, TimelinePlan
+│   ├── reel-feature/                 # embedding/label adapters (interfaces + local/cloud impl)
+│   └── reel-caption/                 # prompt builders + LLM provider adapter
+├── workers/
+│   └── reel-worker/                  # stage machine, queue consumers, FFmpeg render
+├── mobile/lib/reels/                 # Flutter UX + optional on-device features
+└── documentations/technical/20-...
 ```
 
-Keep reel workers off the request thread of `server.cjs`. Rendering on the API process will hurt chat/API latency.
+### Boundaries
+
+| Component | Allowed deps | Must not do |
+|---|---|---|
+| `reel-core` | none/runtime-light | no Prisma, no HTTP, no FFmpeg |
+| API routes | `reel-core`, Prisma, auth | no model inference, no render |
+| `reel-worker` | `reel-core`, Prisma, queue, FFmpeg, feature/caption adapters | no JWT session handling for clients |
+| `reel-feature` | model runtimes / HTTP to inferencing | no product auth rules |
+| Flutter `reels` | API client, local ML optional | no direct DB |
+
+### Process topology (still monorepo)
+
+1. **API process** (`server.cjs`) — create job, auth, quota, read status  
+2. **Reel worker process** — features/match/plan/render  
+3. **Flutter app** — UX  
+
+Same repo, separate deployables. Mirror how `scheduler/` is already independent from the API.
+
+### Shared schema rule
+
+- All `reel_*` / `media_asset_features` tables live in `prisma/schema.prisma`
+- Worker and API both use Prisma against the same DB
+- Vector column via `pgvector` extension (or store `float[]` / bytes first and add ANN index next)
+
+---
+
+## 15b. Do you need LangChain / LangGraph / an “agent”?
+
+### Recommendation for v1: **No.**
+
+This product is a **pipeline / workflow**, not an autonomous agent:
+
+```text
+features → match → cast → plan → (optional caption) → render
+```
+
+| Tool | Need for v1? | Notes |
+|---|---|---|
+| LangChain | **No** | Useful glue, not required; adds abstraction cost |
+| LangGraph | **No** | For branching multi-agent loops; overkill here |
+| Multi-agent “director” | **No** | Expensive/unpredictable vs template matcher |
+| OpenAI Agents SDK / similar | **No** for core | Optional later for experiments only |
+| Plain TypeScript stage machine + queue | **Yes** | Matches your cost and control goals |
+
+Use an LLM as a **single function call** for captions/overlays.  
+If you later want tool-calling “fix a plan,” add it behind `reel-caption` / a planner interface — don’t entangle the whole system in a framework first.
+
+### “Agentic development” (building with AI coding tools)
+
+You do **not** need a special agent platform signup to implement this architecture.  
+Cursor/your current workflow is enough for development. Product runtime ≠ coding agents.
+
+---
+
+## 15c. External providers — what to sign up for (cheap-first)
+
+### Required to implement a usable v1
+
+| Need | Cheap-first choice | Signup? |
+|---|---|---|
+| Postgres + files you already have | Existing Postgres + Cloudinary | Already in TripThread |
+| Job queue | Redis (Upstash already used for cache) **or** DB-backed queue table first | Maybe enable Redis lists / separate Redis if you don’t want to overload cache Redis |
+| Embeddings | **Open-source CLIP/SigLIP** via ONNX/TFLite/local Python sidecar or on-device | No paid signup if self-hosted |
+| Vector search | **pgvector** on your Postgres | Free extension; no new vendor |
+| Render | **FFmpeg** in `reel-worker` | Free |
+| Music | Start with **licensed free catalog** (e.g. Creative Commons / Epidemic-style later) or user-provided audio | Rights matter more than ML |
+
+### Optional (can delay)
+
+| Need | Cheap-first choice | Notes |
+|---|---|---|
+| LLM captions | **Gemini free tier** / **Groq free tier** / local **Ollama** in dev | Keep provider behind interface; free tiers change — always have rule-based fallback |
+| Hosted GPU embeddings | Only if phones/local CPU too slow | Replicate/Modal/etc. are paid — avoid on free tier path |
+| AWS Bedrock / SageMaker | **Not for v1** | Powerful but paid/complex vs your goal |
+| Fully managed multimodal “AI video” APIs | **Not for v1 core** | Conflicts with affordable free feature |
+
+### Explicit non-goals for cheap v1
+
+- No AWS Bedrock-required stack  
+- No LangGraph-required stack  
+- No paid generative video API as the reel builder  
+- No training your own foundation model from 500 reels  
+
+### Suggested default runtime stack (cost-optimized)
+
+```text
+Flutter app
+  + optional on-device embedding model (later)
+Next API (auth/jobs)
+Postgres + Prisma + pgvector
+Redis queue (or Postgres jobs table in phase 1)
+reel-worker:
+  - Node stage machine
+  - embedding via local ONNX or small Python sidecar (open model)
+  - FFmpeg render
+  - optional LLM HTTP call for caption only
+```
+
+This is the cheaper alternative to AWS multimodal platforms: **open models + your worker + FFmpeg + light LLM**.
+
+---
+
+## 15d. Step-by-step implementation walkthrough (design order — do not skip)
+
+### Phase A — Close data contracts (no ML scale yet)
+
+1. Freeze taxonomy: labels, shot roles, template JSON shape, `TimelinePlan` JSON schema  
+2. Add Prisma models (`reel_jobs`, features, templates, songs, plans, artifacts)  
+3. Write 3–5 **hand-authored templates** + 1 fallback “simple montage”  
+4. Build golden fixtures: sample media set → expected template/song/slots (can come from your 500 later)
+
+### Phase B — Monorepo skeleton (separate packages, no polish)
+
+1. Create `reel-core` with pure scoring/casting/plan types  
+2. Create `workers/reel-worker` process entrypoint (even if it only logs stages)  
+3. Add API routes that create/read jobs only  
+4. Choose queue: Postgres `reel_jobs` polling **first** (cheapest), Redis queue when load hurts  
+
+### Phase C — Features without paid APIs
+
+1. Implement `MediaFeatureService` with open embedding model (local/sidecar)  
+2. Persist `media_asset_features` + modelVersion  
+3. Aggregate job vibe + labels  
+4. Measure latency/cost on 10–50 clips before continuing  
+
+### Phase D — Matching + plan (still may skip MP4)
+
+1. Seed templates/songs with vibe embeddings  
+2. Implement cosine rankers + constraint fit in `reel-core`  
+3. Emit `TimelinePlan` + debug scores to DB  
+4. Flutter: show chosen template/song + clip order (preview as stills)
+
+### Phase E — Render
+
+1. FFmpeg assembler from `TimelinePlan`  
+2. Upload MP4/poster to Cloudinary/storage  
+3. Quotas: max jobs/day, max seconds, 720p free defaults  
+
+### Phase F — Optional LLM captions
+
+1. Provider interface (`Ollama | Gemini | Groq | none`)  
+2. Free tier = rules only or 1 caption call  
+3. Never block render on LLM failure  
+
+### Phase G — Use your 500 reels correctly
+
+1. Parse inputs/outputs into plans/template families  
+2. Train **small ranker heads** offline (separate scripts/, not runtime agents)  
+3. Evaluate against holdout; only then replace rule weights  
+
+### Phase H — Freemium switches
+
+1. Entitlement flags in API  
+2. Paid: longer duration, 1080p, premium templates, priority queue, LLM on  
+
+### Definition of done for “v1 free feature”
+
+- User can create a draft reel from trip media  
+- Template+song auto-selected  
+- MP4 draft returned under quota  
+- No paid generative-video dependency  
+- LLM optional with fallback  
+- Worker isolated from API process  
+
+---
+
+## 15e. Technical decisions to lock before coding
+
+Resolve these explicitly (recommended defaults in bold):
+
+1. Queue: **Postgres polling first** vs Redis/BullMQ immediately  
+2. Embeddings location: **worker-local open model first**, on-device second, hosted GPU later  
+3. Vector: **pgvector** vs external vector DB (**pgvector**)  
+4. Captions: **rule-based first**, LLM behind flag  
+5. Music: **small licensed/free catalog** vs user-only audio first  
+6. Frameworks: **no LangChain/LangGraph in v1**  
+7. Cloud: **no AWS Bedrock requirement in v1**  
+8. Training: **no foundation fine-tune in v1**; optional ranker from 500 pairs later  
+9. Free limits: daily jobs, 15s, 720p, basic templates  
+10. Package manager layout: nested `packages/` workspace vs folders + path imports (either fine; keep boundaries)
 
 ---
 
