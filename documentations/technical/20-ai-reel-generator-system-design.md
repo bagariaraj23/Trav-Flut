@@ -874,20 +874,128 @@ This is the cheaper alternative to AWS multimodal platforms: **open models + you
 
 ---
 
-## 15e. Technical decisions to lock before coding
+## 15e. Technical decisions — LOCKED
 
-Resolve these explicitly (recommended defaults in bold):
+| # | Decision | Status |
+|---|---|---|
+| 1 | Queue: **Postgres polling first** | **LOCKED — Yes** |
+| 2 | Captions: **rules first**, LLM later | **LOCKED — Yes** |
+| 3 | Music: **free/licensed catalog on day 1** (not user-only) | **LOCKED — Yes** |
+| 4 | Embeddings: **worker-local open model first**; on-device later | **LOCKED — Yes** |
+| 5 | **No LangChain / LangGraph / agent framework in v1** | **LOCKED — Yes** |
+| 6 | Vector: **pgvector** | Locked by cheap-stack default |
+| 7 | No AWS Bedrock requirement in v1 | Locked by cheap-stack default |
+| 8 | No foundation-model fine-tune in v1 | Locked earlier |
+| 9 | Free limits: daily jobs, 15s, 720p, basic templates | Product default until freemium |
+| 10 | Monorepo + separate `reel-core` / `reel-worker` / thin API | Locked earlier |
 
-1. Queue: **Postgres polling first** vs Redis/BullMQ immediately  
-2. Embeddings location: **worker-local open model first**, on-device second, hosted GPU later  
-3. Vector: **pgvector** vs external vector DB (**pgvector**)  
-4. Captions: **rule-based first**, LLM behind flag  
-5. Music: **small licensed/free catalog** vs user-only audio first  
-6. Frameworks: **no LangChain/LangGraph in v1**  
-7. Cloud: **no AWS Bedrock requirement in v1**  
-8. Training: **no foundation fine-tune in v1**; optional ranker from 500 pairs later  
-9. Free limits: daily jobs, 15s, 720p, basic templates  
-10. Package manager layout: nested `packages/` workspace vs folders + path imports (either fine; keep boundaries)
+Design is closed for v1 architecture. Implementation may start from Phase A when scheduled.
+
+---
+
+## 15f. Day-1 free music catalog
+
+Requirement: users can get a soundtrack without uploading their own audio.
+
+### Rules
+
+1. Only tracks you have **redistribution + app sync rights** for (not random YouTube rips).
+2. Start tiny: **20–50 tracks** across moods (`chill`, `romantic`, `energetic`, `epic`, `melancholy`).
+3. Store in `songs` + `song_beats` (bpm, duration, mood labels; beat grid can be precomputed offline).
+4. Prefetch mood embeddings with the **same modelVersion** as media vibe embeddings.
+5. Free tier: catalog only. Paid later can add larger packs / user upload.
+
+### Practical sourcing options (pick one before impl)
+
+- Curated **Creative Commons** tracks with licenses that allow commercial app use + modification (verify each file’s license)
+- A free developer tier from a stock-music API that explicitly allows short-form app use (still check ToS)
+- Commission / buy a small royalty-free pack once
+
+**Do not** scrape Instagram/YouTube audio for the catalog.
+
+### Minimal catalog row for day 1
+
+```text
+title, artist, licenseSource, licenseUrl, storageUrl,
+durationMs, bpm, moodLabels[], energy, isActive
+```
+
+Beat marks: offline script once per track; if missing, planner falls back to fixed cut cadence.
+
+---
+
+## 15g. Bootstrapping from ~10 finished reels (no embeddings/taxonomy yet)
+
+Current asset reality: **~10 final reels + the clips used to make them**.  
+Missing today: embeddings, taxonomy, template JSON. That is normal. Those are **derived**, not required as inputs from creators.
+
+### What 10 reels are enough for
+
+| Outcome | Enough? |
+|---|---|
+| Hand-author **3–8 templates** | **Yes** (primary use) |
+| Freeze first label/shot-role taxonomy | **Yes** |
+| Golden test fixtures for matcher/planner | **Yes** |
+| Train a supervised ranker | **No** (too few; keep rules/weights) |
+| Train generative models | **No** |
+
+Treat 10 as **template mining + QA fixtures**, not as an ML training set. Grow toward dozens/hundreds later for rankers.
+
+### Offline bootstrap procedure (before/during Phase A)
+
+For each of the 10 finals:
+
+1. **Inventory**
+   - `final_reel` file
+   - list of source clips/images used
+   - optional: song name if known
+2. **Watch + annotate by hand** (spreadsheet is fine)
+   - vibe labels (from the closed taxonomy below)
+   - rough cut count / duration
+   - slot sequence in plain English: `hook → wide → detail → wide → outro`
+   - text overlay style (none / minimal / heavy)
+   - pacing: slow / medium / fast
+3. **Cluster into template families**
+   - e.g. Soft Travel, Party Night, Food Closeup, Commute/Windy, Epic Scenic
+   - multiple reels can map to one family
+4. **Author `reel_templates` + slots** from each family (not 1:1 copy of every reel)
+5. **Run worker-local embeddings later** on source clips + on template vibe text / prototype frames
+6. **Store the 10 as fixtures**: inputs + expected template family + expected slot order
+
+No need to invent embeddings manually. After the open model is wired, generate them in batch.
+
+### v1 closed taxonomy (start here; edit only with care)
+
+**Scene:** `beach`, `city`, `mountain`, `food`, `transit`, `indoor`, `nightlife`, `nature`  
+**Mood:** `chill`, `romantic`, `energetic`, `melancholy`, `epic`  
+**Motion:** `static`, `walk`, `vehicle`, `handheld`  
+**Shot roles:** `hook`, `wide`, `detail`, `face`, `pov`, `outro`
+
+Keep this list small. New labels require regenerating label embeddings for that modelVersion.
+
+### Template JSON minimum (hand-authored from annotations)
+
+```text
+slug, title, durationMs, aspectRatio=9:16,
+vibeLabels[],
+slots[{ slotKey, role, required, minDurationMs, maxDurationMs, allowedMediaTypes }],
+musicConstraints[{ moodLabels, minBpm, maxBpm, energyMin, energyMax }],
+renderStyleId
+```
+
+`vibeEmbedding` / slot `prototypeEmbedding` are filled by batch job once the embedding model exists — not by hand.
+
+### Suggested yield from 10 reels
+
+- **1 fallback** always-on montage template (weak constraints)
+- **3–5** styled templates from clusters
+- **20–50** catalog songs tagged with the same mood labels
+- **10** golden fixtures for regression later
+
+### If annotation is ambiguous
+
+Prefer fewer templates with looser slots over many brittle templates.  
+v1 quality comes from **good recipes + constraint fit**, not from training on 10 examples.
 
 ---
 
