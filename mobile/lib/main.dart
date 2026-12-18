@@ -65,6 +65,7 @@ import 'package:tripthread/utils/app_theme.dart';
 import 'package:tripthread/utils/locale_dates.dart';
 import 'package:tripthread/utils/error_handler.dart';
 import 'package:tripthread/widgets/auth_gate.dart';
+import 'package:tripthread/widgets/auth_theme.dart';
 
 void main() async {
   debugPrint('[main] Starting TripThread app initialization');
@@ -584,30 +585,33 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
         routes: [
           GoRoute(
             path: '/login',
-            builder: (context, state) => const LoginScreen(),
+            builder: (context, state) => const AuthTheme(child: LoginScreen()),
           ),
           GoRoute(
             path: '/signup',
-            builder: (context, state) => const SignupScreen(),
+            builder: (context, state) => const AuthTheme(child: SignupScreen()),
           ),
           GoRoute(
             path: '/forgot-password',
-            builder: (context, state) => const ForgotPasswordScreen(),
+            builder: (context, state) =>
+                const AuthTheme(child: ForgotPasswordScreen()),
           ),
           GoRoute(
             path: '/reset-password',
             builder: (context, state) {
               final token = state.uri.queryParameters['t'];
-              return ResetPasswordScreen(token: token);
+              return AuthTheme(child: ResetPasswordScreen(token: token));
             },
           ),
           GoRoute(
             path: '/reset-success',
-            builder: (context, state) => const ResetPasswordSuccessScreen(),
+            builder: (context, state) =>
+                const AuthTheme(child: ResetPasswordSuccessScreen()),
           ),
           GoRoute(
             path: '/complete-profile',
-            builder: (context, state) => const CompleteProfileScreen(),
+            builder: (context, state) =>
+                const AuthTheme(child: CompleteProfileScreen()),
           ),
           GoRoute(
             path: '/home',

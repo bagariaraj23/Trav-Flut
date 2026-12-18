@@ -30,9 +30,14 @@ class GoogleSignInService {
     if (kDebugMode && clientId.isNotEmpty) {
       debugPrint('[GoogleSignInService] using clientId: ${clientId.substring(0, clientId.length > 20 ? 20 : clientId.length)}...');
     }
+    // Web reads clientId. serverClientId is ignored there and leaves the
+    // button with no client, which the login screen reports as unavailable.
+    // Phones keep serverClientId so the backend can verify the id token.
+    final onWeb = kIsWeb && clientId.isNotEmpty;
     _googleSignIn = GoogleSignIn(
       scopes: ['email', 'profile'],
-      serverClientId: clientId.isNotEmpty ? clientId : null,
+      clientId: onWeb ? clientId : null,
+      serverClientId: !kIsWeb && clientId.isNotEmpty ? clientId : null,
     );
     return _googleSignIn;
   }
