@@ -286,7 +286,8 @@ mobile/
 │   └── icons/                   # Web app icons
 │
 ├── Dockerfile                   # Flutter web image used by docker-compose `web`
-├── nginx.conf                   # Serves the build and proxies /api, /chat, /share
+├── nginx.proxy.conf             # Local Docker proxy for /api, /chat, and /share
+├── nginx.static.conf            # Railway config: Flutter web only
 ├── .dockerignore
 │
 ├── macos/, linux/, windows/     # Desktop platform configs

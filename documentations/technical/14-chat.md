@@ -11,7 +11,7 @@ Primary files:
 - `server.cjs`
 - Routes under `src/app/api/chat/`
 - Mobile: `chat_provider.dart`, `chat_socket_service.dart`, `conversation_list_screen.dart`, `chat_screen.dart`, `new_conversation_screen.dart`, `group_settings_screen.dart`
-- Proxy: `mobile/nginx.conf` upgrades `/chat`
+- Proxy: `mobile/nginx.proxy.conf` upgrades `/chat` when Docker Compose provides `backend`
 
 `next dev` alone does not serve the socket. Local realtime needs `node server.cjs` (or the Docker backend service). The mobile socket comments say this explicitly.
 
