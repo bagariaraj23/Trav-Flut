@@ -23,11 +23,61 @@ const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });
 const handle = app.getRequestHandler();
 
+function allowedBrowserOrigin(origin) {
+  if (!origin) return null;
+  const raw = process.env.ALLOWED_ORIGINS || process.env.ALLOWED_ORIGIN || "";
+  const allowed = raw
+    .split(",")
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0);
+  return allowed.includes(origin) ? origin : null;
+}
+
+function applyApiCors(req, res) {
+  const pathname = parse(req.url || "", true).pathname || "";
+  if (!pathname.startsWith("/api")) return null;
+  const origin = allowedBrowserOrigin(req.headers.origin);
+  if (!origin) return pathname;
+  const writeHead = res.writeHead;
+  res.writeHead = function patchedWriteHead(status, reason, headers) {
+    if (typeof reason === "string") {
+      headers = Object.assign({}, headers, {
+        "Access-Control-Allow-Origin": origin,
+        Vary: "Origin",
+      });
+    } else if (reason && typeof reason === "object") {
+      reason = Object.assign({}, reason, {
+        "Access-Control-Allow-Origin": origin,
+        Vary: "Origin",
+      });
+    }
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader(
+      "Access-Control-Allow-Methods",
+      "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+    );
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization, X-Requested-With"
+    );
+    return writeHead.call(this, status, reason, headers);
+  };
+  return pathname;
+}
+
 app.prepare().then(() => {
   const server = createServer((req, res) => {
     const redirectTo = canonicalRedirectLocation(req.headers.host, req.url);
     if (redirectTo) {
       res.writeHead(308, { Location: redirectTo });
+      res.end();
+      return;
+    }
+    const apiPath = applyApiCors(req, res);
+    if (apiPath && req.method === "OPTIONS") {
+      res.writeHead(204);
       res.end();
       return;
     }

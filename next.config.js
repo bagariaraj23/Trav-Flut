@@ -21,15 +21,7 @@ const nextConfig = {
       }
     ]
   },
-  // CORS configuration for development
   async headers() {
-    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://127.0.0.1:3000',
-      'http://127.0.0.1:3001'
-    ];
-
     return [
       {
         // Apple requires application/json (not octet-stream) for Universal Links.
@@ -46,29 +38,6 @@ const nextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=3600' },
         ],
       },
-      {
-        source: '/api/:path*',
-        headers: [
-          {
-            // Browsers accept only one origin. Prefer the first configured origin;
-            // route-level withCors can refine per request when wired.
-            key: 'Access-Control-Allow-Origin',
-            value: allowedOrigins[0] || '*'
-          },
-          {
-            key: 'Access-Control-Allow-Methods',
-            value: 'GET, POST, PUT, DELETE, OPTIONS'
-          },
-          {
-            key: 'Access-Control-Allow-Headers',
-            value: 'Content-Type, Authorization'
-          },
-          {
-            key: 'Access-Control-Allow-Credentials',
-            value: 'true'
-          }
-        ]
-      }
     ];
   }
 }

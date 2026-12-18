@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:tripthread/utils/validators.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
+import 'package:tripthread/widgets/google_web_sign_in_button.dart';
 import 'package:tripthread/widgets/tripthread_logo.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -294,7 +296,24 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 SizedBox(height: spacing.section),
 
-                // Google Sign In
+                // Google Sign In. The web button is Google's own control,
+                // which is the flow that returns an ID token.
+                if (kIsWeb)
+                  GoogleWebSignInButton(
+                    onIdToken: (idToken) async {
+                      final authProvider = context.read<AuthProvider>();
+                      final result = await authProvider.signInWithGoogle(idToken);
+                      if (!mounted) return;
+                      switch (result) {
+                        case GoogleSignInSuccess():
+                          _goAfterAuth(authProvider);
+                          break;
+                        case GoogleSignInFailure():
+                          authProvider.markErrorAsShown();
+                      }
+                    },
+                  )
+                else
                 Consumer<AuthProvider>(
                   builder: (context, authProvider, _) {
                     return SizedBox(
