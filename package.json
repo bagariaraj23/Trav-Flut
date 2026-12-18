@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/build-server.mjs && node server.cjs",
     "next:dev": "next dev -H 0.0.0.0",
-    "build": "next build",
+    "build": "next build && node scripts/build-scheduler.mjs",
     "start": "node scripts/build-server.mjs && NODE_ENV=production node server.cjs",
     "start:next": "next start",
     "lint": "next lint",

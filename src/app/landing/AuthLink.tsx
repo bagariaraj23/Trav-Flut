@@ -1,5 +1,3 @@
-import { appAuthHref } from "./appWebUrl";
-
 type Variant = "primary" | "secondary" | "inverse" | "inverse-ghost";
 type Size = "compact" | "regular";
 
@@ -19,17 +17,16 @@ const sizes: Record<Size, string> = {
 };
 
 export default function AuthLink({
-  path,
+  href,
   children,
   variant,
   size = "compact",
 }: {
-  path: "login" | "signup";
+  href: string | null;
   children: React.ReactNode;
   variant: Variant;
   size?: Size;
 }) {
-  const href = appAuthHref(path);
   const classes = `inline-flex items-center justify-center rounded-full font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${sizes[size]} ${styles[variant]}`;
 
   if (!href) {
