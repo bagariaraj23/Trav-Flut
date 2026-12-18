@@ -32,6 +32,16 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <script>
+    // An older install may still control this origin and serve a stale bundle.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (registrations) {
+        registrations.forEach(function (registration) {
+          registration.unregister();
+        });
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
