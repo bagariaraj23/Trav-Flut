@@ -2555,7 +2555,7 @@
         },
         "railwayBackend": {
             "buildCommand": "npm run build && node scripts/build-server.mjs",
-            "startCommand": "NODE_ENV=production node server.cjs",
+            "startCommand": "node server.cjs",
             "watchPaths": [
                 "/src/**",
                 "/prisma/**",
@@ -2568,6 +2568,8 @@
             "replicas": 1,
             "notes": [
                 "Must use server.cjs for WebSocket /chat \u2014 next start has no chat",
+                "Start command is node server.cjs with no shell; set NODE_ENV=production as a Railway variable",
+                "Canonical host is tripthrd.com. tripthrd.app, www.tripthrd.app, and www.tripthrd.com redirect to it",
                 "Keep replicas=1 until Redis TCP Pub/Sub for chat events",
                 "Apply Neon schema with prisma migrate deploy (prefer over db push --accept-data-loss)"
             ]
@@ -2591,15 +2593,15 @@
             ]
         },
         "shareLinks": {
-            "exampleShareLinkBaseUrl": "https://tripthread-backend-production.up.railway.app",
+            "exampleShareLinkBaseUrl": "https://tripthrd.com",
             "bridge": "/share/[token] via same server.cjs host",
             "wellKnown": [
                 "public/.well-known/apple-app-site-association (replace TEAMID with Apple Developer Team ID)",
                 "public/.well-known/assetlinks.json (replace REPLACE_WITH_SHA256 with Play App Signing cert fingerprint)"
             ],
             "mobileEnv": "SHARE_LINK_BASE_URL must equal public Next origin (no /api suffix)",
-            "androidHost": "tripthread-backend-production.up.railway.app (AndroidManifest App Links)",
-            "iosApplinks": "applinks:tripthread-backend-production.up.railway.app",
+            "androidHost": "tripthrd.com (AndroidManifest App Links; previous Railway host kept for old links)",
+            "iosApplinks": "applinks:tripthrd.com",
             "bundleId": "com.example.tripthread (placeholder until store IDs change)",
             "deferred": "IN_APP_DM shareSource wiring from chat UI"
         }

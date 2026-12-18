@@ -59,6 +59,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
+                    android:host="tripthrd.com"
+                    android:pathPrefix="/share" />
+            </intent-filter>
+            <!-- Previous Railway host, kept so links already shared still open the app. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
                     android:host="tripthread-backend-production.up.railway.app"
                     android:pathPrefix="/share" />
             </intent-filter>

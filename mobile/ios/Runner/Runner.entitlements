@@ -5,6 +5,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<!-- Must match SHARE_LINK_BASE_URL host; fill Team ID in public/.well-known/apple-app-site-association -->
+		<string>applinks:tripthrd.com</string>
 		<string>applinks:tripthread-backend-production.up.railway.app</string>
 	</array>
 </dict>
