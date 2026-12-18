@@ -58,10 +58,14 @@ export default function LandingPage({
   error,
   message,
   signedUp,
+  loginHref,
+  signupHref,
 }: {
   error: string | null;
   message: string | null;
   signedUp: number | null;
+  loginHref: string | null;
+  signupHref: string | null;
 }) {
   const resetTitle = error ? resetTitles[error] ?? "Something went wrong" : null;
 
@@ -106,10 +110,10 @@ export default function LandingPage({
             >
               Support
             </a>
-            <AuthLink path="login" variant="secondary">
+            <AuthLink href={loginHref} variant="secondary">
               Log in
             </AuthLink>
-            <AuthLink path="signup" variant="primary">
+            <AuthLink href={signupHref} variant="primary">
               Get started
             </AuthLink>
           </nav>
@@ -140,7 +144,7 @@ export default function LandingPage({
               </p>
             )}
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <AuthLink path="signup" variant="primary" size="regular">
+              <AuthLink href={signupHref} variant="primary" size="regular">
                 Get started
               </AuthLink>
               <a
@@ -201,10 +205,10 @@ export default function LandingPage({
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <AuthLink path="signup" variant="inverse" size="regular">
+              <AuthLink href={signupHref} variant="inverse" size="regular">
                 Get started
               </AuthLink>
-              <AuthLink path="login" variant="inverse-ghost" size="regular">
+              <AuthLink href={loginHref} variant="inverse-ghost" size="regular">
                 Log in
               </AuthLink>
             </div>
