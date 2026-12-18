@@ -16,7 +16,7 @@ class AppConfig {
     }
     return const String.fromEnvironment(
       'API_BASE_URL',
-      defaultValue: 'https://tripthread-backend-production.up.railway.app/api',
+      defaultValue: 'https://tripthrd.com/api',
     );
   }
   
@@ -74,7 +74,7 @@ class AppConfig {
   }
 
   // API Configuration
-  /// e.g. https://tripthread.app — must serve /share/[token] and host AASA / assetlinks for Universal Links.
+  /// e.g. https://tripthrd.com — must serve /share/[token] and host AASA / assetlinks for Universal Links.
   static String get shareLinkBaseUrl => _shareLinkBaseUrl;
 
   /// Resolved origin used in shared HTTPS links.

@@ -16,6 +16,7 @@ const { parse } = require("url");
 const next = require("next");
 const { WebSocketServer } = require("ws");
 const { attachChatWebSocket } = require("./dist/chat-ws.cjs");
+const { canonicalRedirectLocation } = require("./lib/canonical-host.cjs");
 
 const port = parseInt(process.env.PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
@@ -24,6 +25,12 @@ const handle = app.getRequestHandler();
 
 app.prepare().then(() => {
   const server = createServer((req, res) => {
+    const redirectTo = canonicalRedirectLocation(req.headers.host, req.url);
+    if (redirectTo) {
+      res.writeHead(308, { Location: redirectTo });
+      res.end();
+      return;
+    }
     const parsedUrl = parse(req.url, true);
     handle(req, res, parsedUrl);
   });

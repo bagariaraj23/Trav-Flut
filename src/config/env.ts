@@ -22,7 +22,7 @@ export const config = {
 
   // Email Configuration
   sendGridApiKey: process.env.SENDGRID_API_KEY || "",
-  fromEmail: process.env.FROM_EMAIL || "noreply@tripthread.com",
+  fromEmail: process.env.FROM_EMAIL || "noreply@tripthrd.com",
 
   // CORS Configuration
   allowedOrigins: process.env.ALLOWED_ORIGINS?.split(",") || [
@@ -37,7 +37,7 @@ export const config = {
     process.env.PASSWORD_RESET_TTL_MINUTES || "15"
   ),
 
-  appResetWebUrl: process.env.APP_RESET_WEB_URL || "https://app.tripthread.com/reset",
+  appResetWebUrl: process.env.APP_RESET_WEB_URL || "https://tripthrd.com/forgot-password",
   appScheme: process.env.APP_SCHEME || "tripthread",
 
   // Google OAuth

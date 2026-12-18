@@ -1,6 +1,6 @@
 const APP_SCHEME = process.env.APP_SCHEME || "tripthread";
 const APP_RESET_WEB_URL =
-  process.env.APP_RESET_WEB_URL || "https://app.your-domain/reset";
+  process.env.APP_RESET_WEB_URL || "https://tripthrd.com/forgot-password";
 
 export function buildPasswordResetLink(rawToken: string, email: string) {
   const schemeUrl = `${APP_SCHEME}://reset?t=${encodeURIComponent(
