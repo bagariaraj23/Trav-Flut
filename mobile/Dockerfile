@@ -39,7 +39,11 @@ RUN flutter build web --release --pwa-strategy=none --no-wasm-dry-run \
 
 FROM nginx:1.27-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.static.conf /opt/nginx/static.conf
+COPY nginx.proxy.conf /opt/nginx/proxy.conf
+COPY nginx.static.conf /etc/nginx/conf.d/default.conf
+COPY docker-entrypoint.d/40-select-nginx-upstream.sh /docker-entrypoint.d/40-select-nginx-upstream.sh
+RUN chmod +x /docker-entrypoint.d/40-select-nginx-upstream.sh
 COPY --from=build /app/build/web /usr/share/nginx/html
 
 EXPOSE 80

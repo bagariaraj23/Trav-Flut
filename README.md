@@ -112,7 +112,7 @@ TripThread/
 │   ├── ios/               # iOS platform files
 │   ├── pubspec.yaml
 │   ├── Dockerfile          # Flutter web image (nginx on :8080)
-│   ├── nginx.conf          # Proxies /api, /chat, and /share to the API
+│   ├── nginx.proxy.conf    # Local Docker proxy for /api, /chat, and /share
 │   └── README.md
 │
 ├── scheduler/              # Trip Status Scheduler (Cron Service)
