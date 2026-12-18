@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/validators.dart';
 import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
+import 'package:tripthread/widgets/google_web_sign_in_button.dart';
 import 'package:tripthread/widgets/tripthread_logo.dart';
 import 'package:flutter/services.dart';
 
@@ -321,6 +323,26 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 24),
 
+                  if (kIsWeb)
+                    GoogleWebSignInButton(
+                      onIdToken: (idToken) async {
+                        final authProvider = context.read<AuthProvider>();
+                        final result = await authProvider.signInWithGoogle(idToken);
+                        if (!mounted) return;
+                        switch (result) {
+                          case GoogleSignInSuccess():
+                            if (authProvider.requiresProfileCompletion) {
+                              context.go('/complete-profile');
+                            } else {
+                              context.go('/home');
+                            }
+                            break;
+                          case GoogleSignInFailure():
+                            authProvider.markErrorAsShown();
+                        }
+                      },
+                    )
+                  else
                   Consumer<AuthProvider>(
                     builder: (context, authProvider, _) {
                       return SizedBox(

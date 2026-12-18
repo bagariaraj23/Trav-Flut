@@ -1,8 +1,37 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { accessControlAllowOrigin } from "@/lib/corsOrigin";
+
+function withBrowserCors(request: NextRequest, response: NextResponse) {
+  const allow = accessControlAllowOrigin(request.headers.get("origin"));
+  if (allow) {
+    response.headers.set("Access-Control-Allow-Origin", allow);
+    response.headers.set("Vary", "Origin");
+  }
+  response.headers.set(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+  );
+  response.headers.set(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, X-Requested-With"
+  );
+  response.headers.set("Access-Control-Allow-Credentials", "true");
+  response.headers.set("Access-Control-Max-Age", "86400");
+  return response;
+}
 
 export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
+
+  // The header in next.config was fixed at build time to the first origin,
+  // which stayed http://localhost:3000 on the Railway image.
+  if (pathname.startsWith("/api")) {
+    if (request.method === "OPTIONS") {
+      return withBrowserCors(request, new NextResponse(null, { status: 204 }));
+    }
+    return withBrowserCors(request, NextResponse.next());
+  }
 
   // Protect password reset routes - require valid token and email
   if (pathname === "/reset-success" || pathname === "/forgot-password") {

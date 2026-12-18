@@ -24,11 +24,15 @@ class GoogleSignInNativeFailure extends GoogleSignInNativeResult {
 class GoogleSignInService {
   GoogleSignIn? _googleSignIn;
 
+  GoogleSignIn? get client => _client;
+
   GoogleSignIn? get _client {
     if (_googleSignIn != null) return _googleSignIn;
     final clientId = AppConfig.googleClientId;
     if (kDebugMode && clientId.isNotEmpty) {
-      debugPrint('[GoogleSignInService] using clientId: ${clientId.substring(0, clientId.length > 20 ? 20 : clientId.length)}...');
+      debugPrint(
+        '[GoogleSignInService] using clientId: ${clientId.substring(0, clientId.length > 20 ? 20 : clientId.length)}...',
+      );
     }
     // Web reads clientId. serverClientId is ignored there and leaves the
     // button with no client, which the login screen reports as unavailable.
@@ -54,7 +58,12 @@ class GoogleSignInService {
   /// [signInWithAccountPicker] for login/signup/link so the picker is always shown.
   Future<GoogleSignInNativeResult> signIn() async {
     try {
-      final account = await _client?.signIn();
+      // On the web, signIn() opens the account list and then reads the People
+      // API. That response has no id token. signInSilently uses the Google
+      // credential prompt, which does.
+      final account = kIsWeb
+          ? await _client?.signInSilently()
+          : await _client?.signIn();
       if (account == null) {
         return GoogleSignInNativeCancelled();
       }
@@ -72,7 +81,9 @@ class GoogleSignInService {
       if (code == 'sign_in_failed' && message.contains('ApiException: 10')) {
         return GoogleSignInNativeDeveloperError();
       }
-      return GoogleSignInNativeFailure(message.isNotEmpty ? message : 'Sign-in failed');
+      return GoogleSignInNativeFailure(
+        message.isNotEmpty ? message : 'Sign-in failed',
+      );
     } catch (e, st) {
       debugPrint('[GoogleSignInService] signIn error: $e\n$st');
       return GoogleSignInNativeFailure(e.toString());
