@@ -87,16 +87,17 @@ case $ENVIRONMENT in
     ;;
     
   "production")
-    # Update mobile .env - only API_BASE_URL and ENVIRONMENT
-    update_env_var "$MOBILE_ENV_FILE" "API_BASE_URL" "https://api.tripthread.com/api"
+    # Update mobile .env - production hosts
+    update_env_var "$MOBILE_ENV_FILE" "API_BASE_URL" "https://tripthrd.com/api"
+    update_env_var "$MOBILE_ENV_FILE" "SHARE_LINK_BASE_URL" "https://tripthrd.com"
     update_env_var "$MOBILE_ENV_FILE" "ENVIRONMENT" "production"
     
     # Update backend .env - only server and CORS related variables
-    update_env_var "$BACKEND_ENV_FILE" "NEXT_PUBLIC_API_BASE_URL" "https://api.tripthread.com/api"
-    update_env_var "$BACKEND_ENV_FILE" "API_BASE_URL" "https://api.tripthread.com/api"
+    update_env_var "$BACKEND_ENV_FILE" "NEXT_PUBLIC_API_BASE_URL" "https://tripthrd.com/api"
+    update_env_var "$BACKEND_ENV_FILE" "API_BASE_URL" "https://tripthrd.com/api"
     update_env_var "$BACKEND_ENV_FILE" "NODE_ENV" "production"
-    update_env_var "$BACKEND_ENV_FILE" "ALLOWED_ORIGINS" "https://tripthread.com,https://api.tripthread.com"
-    update_env_var "$BACKEND_ENV_FILE" "APP_RESET_WEB_URL" "http://$IP_ADDRESS:3000/forgot-password"
+    update_env_var "$BACKEND_ENV_FILE" "ALLOWED_ORIGINS" "https://app.tripthrd.com,https://tripthrd.com,https://www.tripthrd.com"
+    update_env_var "$BACKEND_ENV_FILE" "APP_RESET_WEB_URL" "https://tripthrd.com/forgot-password"
 
     echo "✅ Switched to production environment"
     ;;
