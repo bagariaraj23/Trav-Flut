@@ -72,6 +72,12 @@ fi
 if [[ -z "$SDK_ROOT" && -d "$HOME/Android/Sdk" ]]; then
   SDK_ROOT="$HOME/Android/Sdk"
 fi
+if [[ -n "$SDK_ROOT" && ! -d "$SDK_ROOT/platforms/android-37.0" && ! -e "$SDK_ROOT/platforms/android-37" ]]; then
+  SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+  if [[ -x "$SDKMANAGER" ]]; then
+    yes | "$SDKMANAGER" "platforms;android-37.0" >/dev/null
+  fi
+fi
 if [[ -n "$SDK_ROOT" && -d "$SDK_ROOT/platforms/android-37.0" && ! -e "$SDK_ROOT/platforms/android-37" ]]; then
   cp -a "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
   python3 - "$SDK_ROOT/platforms/android-37" <<'PY'
