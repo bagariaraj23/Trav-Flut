@@ -6,7 +6,15 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.gms.google-services")
+}
+
+// google-services.json is gitignored. Apply the plugin when the file is present
+// so a checkout without it can still produce an APK. The Dart app does not
+// initialize Firebase; App Distribution upload does not need this file.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    println("google-services.json is missing; building without the Google Services plugin")
 }
 
 // Load .env file

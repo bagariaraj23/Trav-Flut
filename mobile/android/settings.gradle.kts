@@ -24,3 +24,12 @@ plugins {
 }
 
 include(":app")
+
+// permission_handler_android 14.x uses the kotlin {} DSL and does not apply
+// the Kotlin plugin. AGP 8 does not apply it automatically, so the plugin
+// script fails to compile unless Kotlin is applied before that script runs.
+gradle.beforeProject {
+    if (name == "permission_handler_android") {
+        pluginManager.apply("org.jetbrains.kotlin.android")
+    }
+}
