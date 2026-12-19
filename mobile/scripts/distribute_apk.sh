@@ -73,9 +73,31 @@ if [[ -z "$SDK_ROOT" && -d "$HOME/Android/Sdk" ]]; then
   SDK_ROOT="$HOME/Android/Sdk"
 fi
 if [[ -n "$SDK_ROOT" && ! -d "$SDK_ROOT/platforms/android-37.0" && ! -e "$SDK_ROOT/platforms/android-37" ]]; then
-  SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-  if [[ -x "$SDKMANAGER" ]]; then
-    yes | "$SDKMANAGER" "platforms;android-37.0" >/dev/null
+  SDKMANAGER=""
+  for candidate in \
+    "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+    "$SDK_ROOT/cmdline-tools/bin/sdkmanager" \
+    "$SDK_ROOT/tools/bin/sdkmanager"; do
+    if [[ -x "$candidate" ]]; then
+      SDKMANAGER="$candidate"
+      break
+    fi
+  done
+  if [[ -z "$SDKMANAGER" ]]; then
+    echo "Android SDK platform 37 is missing, and sdkmanager was not found under $SDK_ROOT."
+    echo "Install Android SDK Platform 37.0, then rerun this script."
+    exit 1
+  fi
+  echo "Installing Android SDK platform 37.0"
+  # sdkmanager closes stdin when it finishes. That makes yes exit from SIGPIPE,
+  # and pipefail would treat a successful install as a failed script.
+  set +o pipefail
+  yes | "$SDKMANAGER" "platforms;android-37.0"
+  sdk_status=${PIPESTATUS[1]}
+  set -o pipefail
+  if [[ "$sdk_status" -ne 0 ]]; then
+    echo "sdkmanager could not install platforms;android-37.0"
+    exit 1
   fi
 fi
 if [[ -n "$SDK_ROOT" && -d "$SDK_ROOT/platforms/android-37.0" && ! -e "$SDK_ROOT/platforms/android-37" ]]; then
@@ -95,6 +117,10 @@ if props.exists():
     props.write_text(props.read_text().replace("AndroidVersion.ApiLevel=37.0", "AndroidVersion.ApiLevel=37"))
 PY
   echo "Registered Android SDK platform android-37 from android-37.0"
+fi
+if [[ -n "$SDK_ROOT" && ! -e "$SDK_ROOT/platforms/android-37" && ! -d "$SDK_ROOT/platforms/android-37.0" ]]; then
+  echo "Android SDK platform 37 is still missing under $SDK_ROOT."
+  exit 1
 fi
 
 sh "$SCRIPT_DIR/linux_mapbox_pub_get.sh"
