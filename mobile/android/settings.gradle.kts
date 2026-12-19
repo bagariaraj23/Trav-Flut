@@ -18,18 +18,18 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "8.9.1" apply false
-    id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+    id("com.android.application") version "9.3.1" apply false
+    id("org.jetbrains.kotlin.android") version "2.4.20" apply false
     id("com.google.gms.google-services") version "4.4.2" apply false
 }
 
 include(":app")
 
-// permission_handler_android 14.x uses the kotlin {} DSL and does not apply
-// the Kotlin plugin. AGP 8 does not apply it automatically, so the plugin
-// script fails to compile unless Kotlin is applied before that script runs.
+// These plugins use the kotlin {} DSL and do not apply the Kotlin plugin
+// themselves. With built-in Kotlin left off, their scripts fail to compile
+// unless Kotlin is applied before those scripts run.
 gradle.beforeProject {
-    if (name == "permission_handler_android") {
+    if (name == "permission_handler_android" || name == "mapbox_maps_flutter_mobile") {
         pluginManager.apply("org.jetbrains.kotlin.android")
     }
 }
