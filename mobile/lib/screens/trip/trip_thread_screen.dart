@@ -12,7 +12,7 @@ import 'package:tripthread/widgets/sheets/place_search_sheet.dart';
 import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
-import 'package:tripthread/widgets/trip_nav_action.dart';
+import 'package:tripthread/widgets/floating_trip_nav_button.dart';
 import 'package:tripthread/screens/trip/trip_money_pane.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
@@ -1048,90 +1048,97 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         if (didPop) return;
         _leaveThread();
       },
-      child: Scaffold(
-        resizeToAvoidBottomInset: true,
-        appBar: AppBar(
-          title: Text(
-            _trip?.title ?? 'Trip Thread',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: _leaveThread,
-          ),
-          actions: [
-            const TripNavAction(toHome: true),
-            if (isMember)
-              IconButton(
-                tooltip: _moneyPaneSelected ? 'Trip thread' : 'Money',
-                icon: Icon(
-                  _moneyPaneSelected ? Icons.timeline : Icons.currency_rupee,
-                ),
-                onPressed: () {
-                  final target = _moneyPaneSelected ? 0 : 1;
-                  _paneController.animateToPage(
-                    target,
-                    duration: const Duration(milliseconds: 280),
-                    curve: Curves.easeOutCubic,
-                  );
-                },
+      // The button sits over the whole screen so it can rest in the app bar.
+      child: Stack(
+        children: [
+          Scaffold(
+            resizeToAvoidBottomInset: true,
+            appBar: AppBar(
+              title: Text(
+                _trip?.title ?? 'Trip Thread',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-          ],
-        ),
-        body: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: Stack(
-            key: _stackKey,
-            clipBehavior: Clip.none,
-            children: [
-              if (isMember)
-                PageView(
-                  controller: _paneController,
-                  onPageChanged: (index) {
-                    setState(() {
-                      _moneyPaneSelected = index == 1;
-                    });
-                  },
-                  children: [
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: _leaveThread,
+              ),
+              actions: [
+                if (isMember)
+                  IconButton(
+                    tooltip: _moneyPaneSelected ? 'Trip thread' : 'Money',
+                    icon: Icon(
+                      _moneyPaneSelected ? Icons.timeline : Icons.currency_rupee,
+                    ),
+                    onPressed: () {
+                      final target = _moneyPaneSelected ? 0 : 1;
+                      _paneController.animateToPage(
+                        target,
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                      );
+                    },
+                  ),
+                const TripNavSlot(),
+              ],
+            ),
+            body: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: Stack(
+                key: _stackKey,
+                clipBehavior: Clip.none,
+                children: [
+                  if (isMember)
+                    PageView(
+                      controller: _paneController,
+                      onPageChanged: (index) {
+                        setState(() {
+                          _moneyPaneSelected = index == 1;
+                        });
+                      },
+                      children: [
+                        Column(
+                          children: [
+                            Expanded(child: _buildThreadList(canAddEntries)),
+                            if (canAddEntries) _buildAddEntrySection(),
+                            if (!canAddEntries)
+                              SafeArea(
+                                top: false,
+                                child: TextButton.icon(
+                                  onPressed: () {
+                                    _paneController.animateToPage(
+                                      1,
+                                      duration: const Duration(milliseconds: 280),
+                                      curve: Curves.easeOutCubic,
+                                    );
+                                  },
+                                  icon: const Icon(Icons.currency_rupee),
+                                  label: const Text('Money'),
+                                ),
+                              ),
+                          ],
+                        ),
+                        TripMoneyPane(tripId: widget.tripId),
+                      ],
+                    )
+                  else
                     Column(
                       children: [
                         Expanded(child: _buildThreadList(canAddEntries)),
                         if (canAddEntries) _buildAddEntrySection(),
-                        if (!canAddEntries)
-                          SafeArea(
-                            top: false,
-                            child: TextButton.icon(
-                              onPressed: () {
-                                _paneController.animateToPage(
-                                  1,
-                                  duration: const Duration(milliseconds: 280),
-                                  curve: Curves.easeOutCubic,
-                                );
-                              },
-                              icon: const Icon(Icons.currency_rupee),
-                              label: const Text('Money'),
-                            ),
-                          ),
                       ],
                     ),
-                    TripMoneyPane(tripId: widget.tripId),
-                  ],
-                )
-              else
-                Column(
-                  children: [
-                    Expanded(child: _buildThreadList(canAddEntries)),
-                    if (canAddEntries) _buildAddEntrySection(),
-                  ],
-                ),
-              // Mention autocomplete menu - positioned relative to text field
-              if (_mentionQuery != null)
-                Builder(builder: (context) => _buildMentionMenu(context)),
-            ],
+                  // Mention autocomplete menu - positioned relative to text field
+                  if (_mentionQuery != null)
+                    Builder(builder: (context) => _buildMentionMenu(context)),
+                ],
+              ),
+            ),
           ),
-        ),
+          // Floating navigation button for ongoing trips
+          const FloatingTripNavButton(),
+        ],
       ),
     );
   }

@@ -20,7 +20,7 @@ import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/widgets/app_icon_badge.dart';
 import 'package:tripthread/widgets/feed/final_post_feed_card.dart';
-import 'package:tripthread/widgets/trip_nav_action.dart';
+import 'package:tripthread/widgets/floating_trip_nav_button.dart';
 import 'package:tripthread/widgets/logout_dialog.dart';
 import 'package:tripthread/widgets/trip_cover_placeholder.dart';
 
@@ -142,7 +142,13 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
       child: Scaffold(
-        body: _screens[_currentIndex],
+        body: Stack(
+          children: [
+            _screens[_currentIndex],
+            // Floating navigation button for ongoing trips
+            const FloatingTripNavButton(),
+          ],
+        ),
         bottomNavigationBar: _HomeComposeNavBar(
           currentIndex: _currentIndex,
           onSelectTab: (index) => setState(() => _currentIndex = index),
@@ -462,7 +468,6 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
           ],
         ),
         actions: [
-          const TripNavAction(),
           Consumer<ChatProvider>(
             builder: (context, chatProvider, _) {
               return AppIconBadge(
@@ -489,6 +494,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
               );
             },
           ),
+          const TripNavSlot(),
         ],
       ),
       body: Consumer<FeedProvider>(
@@ -991,7 +997,6 @@ class _TripsTabState extends State<TripsTab> {
         centerTitle: false,
         title: const Text('My Trips'),
         actions: [
-          const TripNavAction(),
           Consumer<TripProvider>(
             builder: (context, tripProvider, child) {
               // Check if there's an ongoing trip to disable the button
@@ -1007,6 +1012,7 @@ class _TripsTabState extends State<TripsTab> {
               );
             },
           ),
+          const TripNavSlot(),
         ],
       ),
       body: SafeArea(
@@ -1483,7 +1489,6 @@ class ProfileTab extends StatelessWidget {
             centerTitle: false,
             title: const Text('Profile'),
             actions: [
-              const TripNavAction(),
               // Trip Invitations (own profile tab)
               Stack(
                 alignment: Alignment.center,
@@ -1540,6 +1545,7 @@ class ProfileTab extends StatelessWidget {
                 icon: const Icon(Icons.logout),
                 onPressed: () => showLogoutDialog(context),
               ),
+              const TripNavSlot(),
             ],
           ),
           body: SingleChildScrollView(
