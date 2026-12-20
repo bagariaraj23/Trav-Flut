@@ -8,7 +8,7 @@
         <path android:pathData="M12 0H36C42.627 0 48 5.373 48 12V36C48 42.627 42.627 48 36 48H12C5.373 48 0 42.627 0 36V12C0 5.373 5.373 0 12 0Z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="48"
-                android:endX="48" android:endY="0"><item android:offset="0.0" android:color="#1750A6"/><item android:offset="0.5" android:color="#1D6FE8"/><item android:offset="1.0" android:color="#4F97F7"/></gradient>
+                android:endX="48" android:endY="0"><item android:offset="0.0" android:color="#0284C7"/><item android:offset="0.5" android:color="#0D9488"/><item android:offset="1.0" android:color="#14B8A6"/></gradient>
         </aapt:attr>
     </path>
     <group android:translateX="-0.5" android:translateY="-2.0" android:scaleX="1" android:scaleY="1">

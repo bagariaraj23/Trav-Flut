@@ -43,6 +43,20 @@ void main() {
         contains(hex(AppTheme.darkBackground)));
   });
 
+  test('the logo keeps its blue-to-teal gradient', () {
+    for (final path in [
+      'assets/images/tripthread-icon.svg',
+      'android/app/src/main/res/drawable/ic_launcher_background.xml',
+      'android/app/src/main/res/drawable/splash_mark.xml',
+      'android/app/src/main/res/drawable/splash_mark_v31.xml',
+    ]) {
+      final art = read(path);
+      for (final stop in ['#0284C7', '#0D9488', '#14B8A6']) {
+        expect(art, contains(stop), reason: path);
+      }
+    }
+  });
+
   test('launcher PNGs keep a transparent background', () {
     for (final density in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
       final bytes = File(

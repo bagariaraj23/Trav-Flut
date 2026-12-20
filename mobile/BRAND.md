@@ -20,7 +20,7 @@ One source for each thing. Change the source, not the copies.
 
 ## Changing the logo or icon
 
-Edit the geometry or colors in the generator, run `python3 tool/generate_brand_assets.py`, and commit what it writes.
+The logo's blue-to-teal gradient is its own and does not follow `AppTheme.accent`. Edit the geometry or colors in the generator, run `python3 tool/generate_brand_assets.py`, and commit what it writes.
 
 ## Before a release
 

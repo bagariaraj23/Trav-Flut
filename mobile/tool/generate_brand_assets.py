@@ -12,9 +12,9 @@ MOBILE = Path(__file__).resolve().parent.parent
 RES = MOBILE / "android/app/src/main/res"
 IOS = MOBILE / "ios/Runner/Assets.xcassets"
 
-# Gradient, bottom-left to top-right. ACCENT matches AppTheme.accent.
-ACCENT = "#1D6FE8"
-STOPS = [(0.0, "#1750A6"), (0.5, ACCENT), (1.0, "#4F97F7")]
+# Logo gradient, bottom-left to top-right: blue to teal. These are the logo's
+# own colors, deliberately separate from the UI accent in AppTheme.
+STOPS = [(0.0, "#0284C7"), (0.5, "#0D9488"), (1.0, "#14B8A6")]
 INK = "#1C1917"          # AppTheme.ink, light splash
 DARK = "#18140F"         # AppTheme.darkBackground, dark splash
 
