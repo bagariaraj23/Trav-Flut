@@ -53,12 +53,6 @@ update_env_var "ENVIRONMENT" "production"
 require_env "MAPBOX_ACCESS_TOKEN"
 require_env "GOOGLE_CLIENT_ID"
 
-if [[ ! -f "$MOBILE_DIR/android/key.properties" ]]; then
-  echo "mobile/android/key.properties is missing. Copy it and the keystore from whoever holds the release key."
-  echo "An APK signed with a debug key cannot update the app testers already have."
-  exit 1
-fi
-
 VERSION="$(grep -E '^version:' "$MOBILE_DIR/pubspec.yaml" | awk '{print $2}')"
 VERSION_NAME="${VERSION%%+*}"
 VERSION_CODE="${VERSION##*+}"

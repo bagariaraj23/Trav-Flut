@@ -31,4 +31,4 @@ The logo's blue-to-teal gradient is its own and does not follow `AppTheme.accent
 
 ## Signing
 
-Release builds use the key named in `android/key.properties`. Neither file is in git. Keep a backup of both: without them no update can be installed over the released app. Google sign-in and app links need this key's SHA-1 (Google Cloud console) and SHA-256 (`public/.well-known/assetlinks.json`).
+Tester APKs currently sign with the debug key, matching 1.0.0+6. Before a store release, restore signing from `android/key.properties`. Neither the keystore nor `key.properties` belongs in git. Google sign-in and app links need that key's SHA-1 (Google Cloud console) and SHA-256 (`public/.well-known/assetlinks.json`).

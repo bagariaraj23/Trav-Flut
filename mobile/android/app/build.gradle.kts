@@ -32,14 +32,6 @@ if (envFile.exists()) {
     }
 }
 
-// Permanent release key, gitignored. Android only installs an update over an
-// app signed with the same key, so every released APK must use this one.
-val keyFile = project.rootProject.file("key.properties")
-val keyProperties = Properties()
-if (keyFile.exists()) {
-    FileInputStream(keyFile).use { keyProperties.load(it) }
-}
-
 android {
     namespace = "com.example.tripthread"
     // permission_handler_android 14 requires compileSdk 37. Flutter 3.50
@@ -71,23 +63,11 @@ android {
             envProperties.getProperty("MAPBOX_ACCESS_TOKEN", ""))
     }
 
-    signingConfigs {
-        if (keyFile.exists()) {
-            create("release") {
-                storeFile = file(keyProperties.getProperty("storeFile"))
-                storePassword = keyProperties.getProperty("storePassword")
-                keyAlias = keyProperties.getProperty("keyAlias")
-                keyPassword = keyProperties.getProperty("keyPassword")
-            }
-        }
-    }
-
     buildTypes {
         release {
-            // Without key.properties this falls back to the debug key, which is
-            // fine for local runs. distribute_apk.sh refuses to ship that.
-            signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug")
+            // Temporary: ship tester APKs with the debug key, matching 1.0.0+6.
+            // Restore the key.properties release signing config before a store release.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }
