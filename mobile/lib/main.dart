@@ -68,7 +68,7 @@ import 'package:tripthread/widgets/auth_gate.dart';
 import 'package:tripthread/widgets/auth_theme.dart';
 
 void main() async {
-  debugPrint('[main] Starting TripThread app initialization');
+  debugPrint('[main] Starting TripThrd app initialization');
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
   await LocaleDates.ensureInitialized();
@@ -842,7 +842,7 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
     _deepLinkService?.setRouter(router);
 
     return MaterialApp.router(
-      title: 'TripThread',
+      title: 'TripThrd',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,

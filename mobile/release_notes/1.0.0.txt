@@ -1,13 +1,13 @@
-TripThread 1.0.0 (6)
+TripThrd 1.0.0 (7)
 
 Short description
 Travel journal for trips with friends: shared thread, maps, costs, and recaps.
 
 What's new
-TripThread 1.0 is the first complete release. Sign in with email or Google, plan a trip, keep a shared thread of text, photos, videos, and places, chat with the people on the trip, split trip costs, and publish a recap when the trip ends. The app uses https://tripthrd.com. The web app is https://app.tripthrd.com. The same email opens the same account on the phone and on the web.
+TripThrd 1.0 is the first complete release. Sign in with email or Google, plan a trip, keep a shared thread of text, photos, videos, and places, chat with the people on the trip, split trip costs, and publish a recap when the trip ends. The app uses https://tripthrd.com. The web app is https://app.tripthrd.com. The same email opens the same account on the phone and on the web.
 
 Full description
-TripThread is a travel journal you keep with the people on the trip. Create a trip, invite the people who are going, and post to a shared thread as the trip happens. When the trip ends, each person can publish a recap. You can also post photos that are not tied to a trip.
+TripThrd is a travel journal you keep with the people on the trip. Create a trip, invite the people who are going, and post to a shared thread as the trip happens. When the trip ends, each person can publish a recap. You can also post photos that are not tied to a trip.
 
 Sign in with your email or username and password, or continue with Google. A new Google account chooses a username before the profile is ready. A username is 3 to 30 characters: letters, numbers, and underscores. A password is 8 to 128 characters and needs one lowercase letter, one uppercase letter, and one digit. Password reset links are sent to your email, last 15 minutes, and work once. Resetting the password signs out your other sessions.
 

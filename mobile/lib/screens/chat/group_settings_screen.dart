@@ -1,3 +1,4 @@
+import 'package:tripthread/utils/count_label.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -346,7 +347,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
                       bottom: 0,
                       right: 0,
                       child: CircleAvatar(
-                        backgroundColor: Theme.of(context).colorScheme.secondary,
+                        backgroundColor: AppTheme.accent,
                         child: _uploadingAvatar
                             ? const Padding(
                                 padding: EdgeInsets.all(8.0),
@@ -411,7 +412,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              '${conversation.participants.length} members',
+              countLabel(conversation.participants.length, 'member'),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),

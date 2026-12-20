@@ -3,9 +3,27 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tripthread/providers/trip_provider.dart';
+import 'package:tripthread/utils/app_theme.dart';
 
 /// Persists bubble position across screen navigations.
 Offset? _savedBubblePosition;
+
+const double _buttonSize = 48.0;
+const double _edgeGap = 4.0;
+
+/// The empty space the button rests in by default. Put it last in the actions of
+/// any app bar the button floats over, so it covers no title or action.
+class TripNavSlot extends StatelessWidget {
+  const TripNavSlot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final show = context.select<TripProvider, bool>(
+      (p) => p.hasOngoingTrip && p.currentTrip != null,
+    );
+    return SizedBox(width: show ? _buttonSize + _edgeGap : 0);
+  }
+}
 
 /// A floating bubble button when user has an ongoing trip.
 /// Draggable anywhere on screen; tap to navigate Home <-> Thread.
@@ -30,7 +48,6 @@ class _FloatingTripNavButtonState extends State<FloatingTripNavButton>
   Offset? _position;
   Offset? _currentDragPosition;
 
-  static const double _buttonSize = 48.0;
   static const double _dragSpeedMultiplier = 1.0;
 
   @override
@@ -86,31 +103,29 @@ class _FloatingTripNavButtonState extends State<FloatingTripNavButton>
         return LayoutBuilder(
           builder: (context, constraints) {
             final mediaQuery = MediaQuery.of(context);
-            final theme = Theme.of(context);
-            final topSpacing =
-                mediaQuery.padding.top + (theme.useMaterial3 ? 8.0 : 12.0);
+            // Centred on the app bar's height, just below the status bar.
+            final topSpacing = mediaQuery.padding.top +
+                (kToolbarHeight - _buttonSize) / 2;
             final maxTop = constraints.maxHeight -
                 _buttonSize -
                 mediaQuery.padding.bottom;
             final maxLeft = constraints.maxWidth - _buttonSize;
 
-            final defaultPos = Offset(
-              (constraints.maxWidth - _buttonSize) / 2,
-              topSpacing,
-            );
+            final defaultPos = Offset(maxLeft - _edgeGap, topSpacing);
             final pos = _position ?? _savedBubblePosition ?? defaultPos;
             final clampedPos = Offset(
               pos.dx.clamp(0.0, maxLeft),
               pos.dy.clamp(topSpacing, maxTop),
             );
 
-            // Alignment: -1,-1 = top-left, 1,1 = bottom-right
-            final alignX = constraints.maxWidth > 0
-                ? 2.0 * (clampedPos.dx + _buttonSize / 2) / constraints.maxWidth - 1.0
-                : 0.0;
-            final alignY = constraints.maxHeight > 0
-                ? 2.0 * (clampedPos.dy + _buttonSize / 2) / constraints.maxHeight - 1.0
-                : 0.0;
+            // Align places a child within the free space (parent minus child),
+            // so the fractions are taken of that space.
+            final freeWidth = constraints.maxWidth - _buttonSize;
+            final freeHeight = constraints.maxHeight - _buttonSize;
+            final alignX =
+                freeWidth > 0 ? 2.0 * clampedPos.dx / freeWidth - 1.0 : 0.0;
+            final alignY =
+                freeHeight > 0 ? 2.0 * clampedPos.dy / freeHeight - 1.0 : 0.0;
 
             return Align(
               alignment: Alignment(alignX.clamp(-1.0, 1.0), alignY.clamp(-1.0, 1.0)),
@@ -161,7 +176,6 @@ class _FloatingTripNavButtonState extends State<FloatingTripNavButton>
     String tripId,
   ) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final iconSize = _buttonSize * 0.5;
     final borderRadius = _buttonSize / 2;
 
@@ -207,7 +221,7 @@ class _FloatingTripNavButtonState extends State<FloatingTripNavButton>
             width: _buttonSize,
             height: _buttonSize,
             decoration: BoxDecoration(
-              color: colorScheme.primary,
+              color: AppTheme.accent,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
@@ -218,7 +232,7 @@ class _FloatingTripNavButtonState extends State<FloatingTripNavButton>
                 ),
               ],
             ),
-            child: Icon(icon, color: colorScheme.onPrimary, size: iconSize),
+            child: Icon(icon, color: Colors.white, size: iconSize),
           ),
         ),
       ),

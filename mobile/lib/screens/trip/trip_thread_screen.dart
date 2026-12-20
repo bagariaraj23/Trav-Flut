@@ -184,7 +184,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           });
         }
       } catch (e) {
-        debugPrint('[TripThread] Failed to initialize video preview: $e');
+        debugPrint('[TripThrd] Failed to initialize video preview: $e');
         if (mounted) {
           setState(() {
             _pendingVideoInitialized = false;
@@ -228,7 +228,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         });
       }
     } catch (e) {
-      debugPrint('[TripThread] Failed to load participants: $e');
+      debugPrint('[TripThrd] Failed to load participants: $e');
     }
   }
 
@@ -552,7 +552,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
   Future<void> _addEntry() async {
     if (_isSubmitting) {
       debugPrint(
-        '[TripThread] Submission already in progress, ignoring duplicate call',
+        '[TripThrd] Submission already in progress, ignoring duplicate call',
       );
       return;
     }
@@ -587,7 +587,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         case ThreadEntryType.location:
           if (_selectedPlace != null) {
             debugPrint(
-              '[TripThread] Adding location entry with placeId: ${_selectedPlace!.id}',
+              '[TripThrd] Adding location entry with placeId: ${_selectedPlace!.id}',
             );
 
             final text = _textController.text.trim();
@@ -897,7 +897,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         allSucceeded = false;
         if (mounted) {
           debugPrint(
-            '[TripThread] Failed to upload media item ${index + 1}/${allMedia.length}: $e',
+            '[TripThrd] Failed to upload media item ${index + 1}/${allMedia.length}: $e',
           );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -1048,91 +1048,97 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         if (didPop) return;
         _leaveThread();
       },
-      child: Scaffold(
-        resizeToAvoidBottomInset: true,
-        appBar: AppBar(
-          title: Text(
-            _trip?.title ?? 'Trip Thread',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: _leaveThread,
-          ),
-          actions: [
-            if (isMember)
-              IconButton(
-                tooltip: _moneyPaneSelected ? 'Trip thread' : 'Money',
-                icon: Icon(
-                  _moneyPaneSelected ? Icons.timeline : Icons.currency_rupee,
-                ),
-                onPressed: () {
-                  final target = _moneyPaneSelected ? 0 : 1;
-                  _paneController.animateToPage(
-                    target,
-                    duration: const Duration(milliseconds: 280),
-                    curve: Curves.easeOutCubic,
-                  );
-                },
+      // The button sits over the whole screen so it can rest in the app bar.
+      child: Stack(
+        children: [
+          Scaffold(
+            resizeToAvoidBottomInset: true,
+            appBar: AppBar(
+              title: Text(
+                _trip?.title ?? 'Trip Thread',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-          ],
-        ),
-        body: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: Stack(
-            key: _stackKey,
-            clipBehavior: Clip.none,
-            children: [
-              if (isMember)
-                PageView(
-                  controller: _paneController,
-                  onPageChanged: (index) {
-                    setState(() {
-                      _moneyPaneSelected = index == 1;
-                    });
-                  },
-                  children: [
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: _leaveThread,
+              ),
+              actions: [
+                if (isMember)
+                  IconButton(
+                    tooltip: _moneyPaneSelected ? 'Trip thread' : 'Money',
+                    icon: Icon(
+                      _moneyPaneSelected ? Icons.timeline : Icons.currency_rupee,
+                    ),
+                    onPressed: () {
+                      final target = _moneyPaneSelected ? 0 : 1;
+                      _paneController.animateToPage(
+                        target,
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                      );
+                    },
+                  ),
+                const TripNavSlot(),
+              ],
+            ),
+            body: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: Stack(
+                key: _stackKey,
+                clipBehavior: Clip.none,
+                children: [
+                  if (isMember)
+                    PageView(
+                      controller: _paneController,
+                      onPageChanged: (index) {
+                        setState(() {
+                          _moneyPaneSelected = index == 1;
+                        });
+                      },
+                      children: [
+                        Column(
+                          children: [
+                            Expanded(child: _buildThreadList(canAddEntries)),
+                            if (canAddEntries) _buildAddEntrySection(),
+                            if (!canAddEntries)
+                              SafeArea(
+                                top: false,
+                                child: TextButton.icon(
+                                  onPressed: () {
+                                    _paneController.animateToPage(
+                                      1,
+                                      duration: const Duration(milliseconds: 280),
+                                      curve: Curves.easeOutCubic,
+                                    );
+                                  },
+                                  icon: const Icon(Icons.currency_rupee),
+                                  label: const Text('Money'),
+                                ),
+                              ),
+                          ],
+                        ),
+                        TripMoneyPane(tripId: widget.tripId),
+                      ],
+                    )
+                  else
                     Column(
                       children: [
                         Expanded(child: _buildThreadList(canAddEntries)),
                         if (canAddEntries) _buildAddEntrySection(),
-                        if (!canAddEntries)
-                          SafeArea(
-                            top: false,
-                            child: TextButton.icon(
-                              onPressed: () {
-                                _paneController.animateToPage(
-                                  1,
-                                  duration: const Duration(milliseconds: 280),
-                                  curve: Curves.easeOutCubic,
-                                );
-                              },
-                              icon: const Icon(Icons.currency_rupee),
-                              label: const Text('Money'),
-                            ),
-                          ),
                       ],
                     ),
-                    TripMoneyPane(tripId: widget.tripId),
-                  ],
-                )
-              else
-                Column(
-                  children: [
-                    Expanded(child: _buildThreadList(canAddEntries)),
-                    if (canAddEntries) _buildAddEntrySection(),
-                  ],
-                ),
-              // Mention autocomplete menu - positioned relative to text field
-              if (_mentionQuery != null)
-                Builder(builder: (context) => _buildMentionMenu(context)),
-              // Floating navigation button for ongoing trips
-              const FloatingTripNavButton(),
-            ],
+                  // Mention autocomplete menu - positioned relative to text field
+                  if (_mentionQuery != null)
+                    Builder(builder: (context) => _buildMentionMenu(context)),
+                ],
+              ),
+            ),
           ),
-        ),
+          // Floating navigation button for ongoing trips
+          const FloatingTripNavButton(),
+        ],
       ),
     );
   }
@@ -1516,6 +1522,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialogCtx).colorScheme.error,
+              foregroundColor: Theme.of(dialogCtx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(dialogCtx, true),
             child: const Text('Delete'),

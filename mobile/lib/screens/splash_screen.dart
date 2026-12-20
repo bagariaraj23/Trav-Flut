@@ -12,41 +12,41 @@ class SplashScreen extends StatelessWidget {
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? AppTheme.darkBackground
           : AppTheme.ink,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      // The mark sits at the exact screen centre, where the native splash draws
+      // it, so the hand-off to Flutter does not jump. Text hangs below it.
+      body: LayoutBuilder(
+        builder: (context, box) => Stack(
           children: [
-            // App Logo
-            const TripThreadLogo(size: 80, useDarkVariant: true),
-
-            const SizedBox(height: 24),
-
-            // App Name
-            Text(
-              'TripThread',
-              style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                color: AppTheme.cream,
-                fontWeight: FontWeight.bold,
+            const Center(child: TripThreadLogo(size: 96)),
+            Positioned(
+              top: box.maxHeight / 2 + 72,
+              left: 24,
+              right: 24,
+              child: Column(
+                children: [
+                  Text(
+                    'TripThrd',
+                    style: Theme.of(context)
+                        .textTheme
+                        .displayMedium
+                        ?.copyWith(color: AppTheme.cream),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Capture journeys. Share stories.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: AppTheme.cream.withValues(alpha: 0.8),
+                        ),
+                  ),
+                  const SizedBox(height: 32),
+                  const SizedBox(
+                    width: 60,
+                    height: 24,
+                    child: SpinKitThreeBounce(color: AppTheme.accent, size: 16),
+                  ),
+                ],
               ),
-            ),
-
-            const SizedBox(height: 8),
-
-            // Tagline
-            Text(
-              'Capture journeys. Share stories.',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppTheme.cream.withValues(alpha: 0.8),
-              ),
-            ),
-
-            const SizedBox(height: 48),
-
-            // Loading Indicator (fixed overflow)
-            const SizedBox(
-              width: 60, // enough horizontal space for the three dots
-              height: 24,
-              child: SpinKitThreeBounce(color: AppTheme.accent, size: 16),
             ),
           ],
         ),

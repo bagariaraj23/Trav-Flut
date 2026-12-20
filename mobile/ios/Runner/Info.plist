@@ -3,19 +3,19 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>TripThread uses your location while the map is open, so you can center the map and save a place on a trip.</string>
+	<string>TripThrd uses your location while the map is open, so you can center the map and save a place on a trip.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>TripThread uses the camera when you take a photo for a trip, a cover, or your profile.</string>
+	<string>TripThrd uses the camera when you take a photo for a trip, a cover, or your profile.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>TripThread uses your photo library when you choose a photo or video to attach.</string>
+	<string>TripThrd uses your photo library when you choose a photo or video to attach.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>TripThread uses the microphone when you record a video to attach to a trip.</string>
+	<string>TripThrd uses the microphone when you record a video to attach to a trip.</string>
 	<key>MBXAccessToken</key>
 	<string>pk.eyJ1yourActualTokenHere</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Tripthread</string>
+	<string>TripThrd</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

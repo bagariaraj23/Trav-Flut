@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
+  /// Bundled in pubspec.yaml. Titles use [displayFont], everything else [bodyFont].
+  static const String displayFont = 'Playfair Display';
+  static const String bodyFont = 'DM Sans';
+
   static const Color ink = Color(0xFF1C1917);
   static const Color cream = Color(0xFFFAF8F4);
   static const Color card = Color(0xFFFFFFFF);
@@ -54,13 +57,13 @@ class AppTheme {
 
   static List<Color> get avatarPalette => [
         accent,
-        ink,
+        avatarSlate,
         live,
         upcoming,
         likeRose,
         accentDeep,
         avatarOlive,
-        accentDark,
+        avatarViolet,
       ];
 
   static List<Color> get chatAvatarPalette => [
@@ -68,10 +71,10 @@ class AppTheme {
         avatarSage,
         avatarViolet,
         avatarSlate,
-        accentDark,
+        avatarViolet,
         mutedForeground,
         accentDeep,
-        avatarStone,
+        avatarOlive,
       ];
 
   static const Color likeRose = Color(0xFFE11D48);
@@ -173,6 +176,8 @@ class AppTheme {
   static const Color backgroundColor = cream;
   static const Color surfaceColor = card;
   static const Color errorColor = Color(0xFFD4183D);
+  /// [errorColor] is too dim to read on the dark canvas.
+  static const Color errorColorDark = Color(0xFFFF6B7F);
   static const Color textPrimary = ink;
   static const Color textSecondary = mutedForeground;
   static const Color textTertiary = Color(0xFFA8A29E);
@@ -220,8 +225,8 @@ class AppTheme {
       onSecondary: Colors.white,
       surface: surface,
       onSurface: onSurface,
-      error: errorColor,
-      onError: Colors.white,
+      error: isDark ? errorColorDark : errorColor,
+      onError: isDark ? darkBackground : Colors.white,
       outline: mutedText.withValues(alpha: 0.35),
       outlineVariant: mutedText.withValues(alpha: 0.2),
       primaryContainer: mutedSurface,
@@ -240,6 +245,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: bodyFont,
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
@@ -252,7 +258,7 @@ class AppTheme {
         centerTitle: false,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: text.titleLarge?.copyWith(
-          fontFamily: GoogleFonts.playfairDisplay().fontFamily,
+          fontFamily: displayFont,
           fontWeight: FontWeight.w600,
           fontSize: 20,
           color: onSurface,
@@ -261,10 +267,10 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: scheme.secondary,
-          foregroundColor: scheme.onSecondary,
-          disabledBackgroundColor: scheme.secondary.withValues(alpha: 0.4),
-          disabledForegroundColor: scheme.onSecondary.withValues(alpha: 0.8),
+          backgroundColor: accent,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: accent.withValues(alpha: 0.4),
+          disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
           elevation: 0,
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
@@ -272,15 +278,15 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: _sans(fontSize: 16, weight: FontWeight.w600, color: scheme.onSecondary),
+          textStyle: _sans(fontSize: 16, weight: FontWeight.w600, color: Colors.white),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: scheme.secondary,
-          foregroundColor: scheme.onSecondary,
-          disabledBackgroundColor: scheme.secondary.withValues(alpha: 0.4),
-          disabledForegroundColor: scheme.onSecondary.withValues(alpha: 0.8),
+          backgroundColor: accent,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: accent.withValues(alpha: 0.4),
+          disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
           elevation: 0,
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
@@ -288,7 +294,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: _sans(fontSize: 16, weight: FontWeight.w600, color: scheme.onSecondary),
+          textStyle: _sans(fontSize: 16, weight: FontWeight.w600, color: Colors.white),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -326,18 +332,18 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: errorColor),
+          borderSide: BorderSide(color: scheme.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: errorColor, width: 1.5),
+          borderSide: BorderSide(color: scheme.error, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         hintStyle: _sans(fontSize: 14, color: mutedText),
         labelStyle: _sans(fontSize: 14, color: onSurface),
         floatingLabelStyle: _sans(fontSize: 12, color: accentColor),
         helperStyle: _sans(fontSize: 12, color: mutedText),
-        errorStyle: _sans(fontSize: 12, color: errorColor),
+        errorStyle: _sans(fontSize: 12, color: scheme.error),
       ),
       cardTheme: CardThemeData(
         color: surface,
@@ -404,7 +410,7 @@ class AppTheme {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: accentColor),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: accentColor,
+        backgroundColor: accent,
         foregroundColor: Colors.white,
         elevation: 2,
       ),
@@ -430,7 +436,8 @@ class AppTheme {
   }
 
   static TextStyle _display({required double fontSize, required Color color}) {
-    return GoogleFonts.playfairDisplay(
+    return TextStyle(
+      fontFamily: displayFont,
       fontSize: fontSize,
       fontWeight: FontWeight.w600,
       color: color,
@@ -444,7 +451,8 @@ class AppTheme {
     Color? color,
     double? height,
   }) {
-    return GoogleFonts.dmSans(
+    return TextStyle(
+      fontFamily: bodyFont,
       fontSize: fontSize,
       fontWeight: weight,
       color: color,

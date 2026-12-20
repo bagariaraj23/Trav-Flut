@@ -1,3 +1,4 @@
+import 'package:tripthread/utils/app_theme.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -625,7 +626,7 @@ class _TripMapScreenState extends State<TripMapScreen> {
         mapbox.LineLayer(
           id: 'trip-route-line',
           sourceId: routeSource,
-          lineColor: Colors.deepPurple.toARGB32(),
+          lineColor: AppTheme.accent.toARGB32(),
           lineWidth: 4,
           lineOpacity: 0.7,
         ),
@@ -649,7 +650,7 @@ class _TripMapScreenState extends State<TripMapScreen> {
     await _routeManager?.create(
       mapbox.PolylineAnnotationOptions(
         geometry: mapbox.LineString(coordinates: coordinates),
-        lineColor: Colors.deepPurple.toARGB32(),
+        lineColor: AppTheme.accent.toARGB32(),
         lineWidth: 4.0,
         lineOpacity: 0.7,
       ),

@@ -85,7 +85,7 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
                           await provider.openNativeShare(
                             link,
                             text:
-                                'Check out this amazing travel story on TripThread!',
+                                'Check out this amazing travel story on TripThrd!',
                           );
                           if (context.mounted) {
                             Navigator.of(context).pop();

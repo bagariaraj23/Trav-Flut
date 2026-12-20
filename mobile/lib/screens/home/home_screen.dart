@@ -1,3 +1,4 @@
+import 'package:tripthread/utils/count_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -122,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final exit = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Exit TripThread?'),
+            title: const Text('Exit TripThrd?'),
             content: const Text('Close the app?'),
             actions: [
               TextButton(
@@ -493,6 +494,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
               );
             },
           ),
+          const TripNavSlot(),
         ],
       ),
       body: Consumer<FeedProvider>(
@@ -1010,6 +1012,7 @@ class _TripsTabState extends State<TripsTab> {
               );
             },
           ),
+          const TripNavSlot(),
         ],
       ),
       body: SafeArea(
@@ -1357,14 +1360,14 @@ class _TripsTabState extends State<TripsTab> {
                       _buildStatChip(
                         context,
                         Icons.timeline,
-                        '${trip.entryCount} entries',
+                        countLabel(trip.entryCount, 'entry', 'entries'),
                       ),
                       const SizedBox(width: 8),
                       if (trip.participantCount > 0)
                         _buildStatChip(
                           context,
                           Icons.people,
-                          '${trip.participantCount} people',
+                          countLabel(trip.participantCount, 'person', 'people'),
                         ),
                     ],
                   ),
@@ -1542,6 +1545,7 @@ class ProfileTab extends StatelessWidget {
                 icon: const Icon(Icons.logout),
                 onPressed: () => showLogoutDialog(context),
               ),
+              const TripNavSlot(),
             ],
           ),
           body: SingleChildScrollView(

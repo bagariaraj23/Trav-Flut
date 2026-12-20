@@ -35,7 +35,7 @@ class AppPermissions {
       title: 'Location',
       icon: Icons.place_outlined,
       dataUse:
-          'Used while the map is open, to center on where you are and to save a place you confirm on a trip. TripThread does not track your location in the background.',
+          'Used while the map is open, to center on where you are and to save a place you confirm on a trip. TripThrd does not track your location in the background.',
     ),
     AppPermissionInfo(
       kind: AppPermissionKind.camera,
@@ -49,14 +49,14 @@ class AppPermissions {
       title: 'Photos',
       icon: Icons.photo_library_outlined,
       dataUse:
-          'Used when you choose a photo to attach. TripThread reads the photo you pick, not the rest of your library.',
+          'Used when you choose a photo to attach. TripThrd reads the photo you pick, not the rest of your library.',
     ),
     AppPermissionInfo(
       kind: AppPermissionKind.videos,
       title: 'Videos',
       icon: Icons.video_library_outlined,
       dataUse:
-          'Used when you choose a video to attach. TripThread reads the video you pick, not the rest of your library.',
+          'Used when you choose a video to attach. TripThrd reads the video you pick, not the rest of your library.',
     ),
   ];
 
@@ -86,7 +86,7 @@ class AppPermissions {
 
   static String deniedMessage(AppPermissionKind kind) {
     final name = details.firstWhere((item) => item.kind == kind).title;
-    return '$name access is turned off for TripThread. You can allow it in Settings.';
+    return '$name access is turned off for TripThrd. You can allow it in Settings.';
   }
 
   static Permission _permission(AppPermissionKind kind) {
