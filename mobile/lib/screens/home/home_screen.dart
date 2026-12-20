@@ -1,3 +1,4 @@
+import 'package:tripthread/utils/count_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +20,7 @@ import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/widgets/app_icon_badge.dart';
 import 'package:tripthread/widgets/feed/final_post_feed_card.dart';
-import 'package:tripthread/widgets/floating_trip_nav_button.dart';
+import 'package:tripthread/widgets/trip_nav_action.dart';
 import 'package:tripthread/widgets/logout_dialog.dart';
 import 'package:tripthread/widgets/trip_cover_placeholder.dart';
 
@@ -122,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final exit = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Exit TripThread?'),
+            title: const Text('Exit TripThrd?'),
             content: const Text('Close the app?'),
             actions: [
               TextButton(
@@ -141,13 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
       child: Scaffold(
-        body: Stack(
-          children: [
-            _screens[_currentIndex],
-            // Floating navigation button for ongoing trips
-            const FloatingTripNavButton(),
-          ],
-        ),
+        body: _screens[_currentIndex],
         bottomNavigationBar: _HomeComposeNavBar(
           currentIndex: _currentIndex,
           onSelectTab: (index) => setState(() => _currentIndex = index),
@@ -467,6 +462,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
           ],
         ),
         actions: [
+          const TripNavAction(),
           Consumer<ChatProvider>(
             builder: (context, chatProvider, _) {
               return AppIconBadge(
@@ -995,6 +991,7 @@ class _TripsTabState extends State<TripsTab> {
         centerTitle: false,
         title: const Text('My Trips'),
         actions: [
+          const TripNavAction(),
           Consumer<TripProvider>(
             builder: (context, tripProvider, child) {
               // Check if there's an ongoing trip to disable the button
@@ -1357,14 +1354,14 @@ class _TripsTabState extends State<TripsTab> {
                       _buildStatChip(
                         context,
                         Icons.timeline,
-                        '${trip.entryCount} entries',
+                        countLabel(trip.entryCount, 'entry', 'entries'),
                       ),
                       const SizedBox(width: 8),
                       if (trip.participantCount > 0)
                         _buildStatChip(
                           context,
                           Icons.people,
-                          '${trip.participantCount} people',
+                          countLabel(trip.participantCount, 'person', 'people'),
                         ),
                     ],
                   ),
@@ -1486,6 +1483,7 @@ class ProfileTab extends StatelessWidget {
             centerTitle: false,
             title: const Text('Profile'),
             actions: [
+              const TripNavAction(),
               // Trip Invitations (own profile tab)
               Stack(
                 alignment: Alignment.center,

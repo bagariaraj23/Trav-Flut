@@ -1,3 +1,4 @@
+import 'package:tripthread/utils/count_label.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -674,7 +675,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       Text(
                         presenceSubtitle ??
                             (isGroup
-                                ? '${conversation.participants.length} members'
+                                ? countLabel(conversation.participants.length, 'member')
                                 : isTrip
                                     ? 'Trip conversation'
                                     : '1:1 Chat'),

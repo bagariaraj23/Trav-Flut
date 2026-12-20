@@ -83,7 +83,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 children: [
                   Text(
-                    'TripThread asks for these only when a feature needs them. You can change them here or in the system settings.',
+                    'TripThrd asks for these only when a feature needs them. You can change them here or in the system settings.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -111,7 +111,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Your profile, trips, messages, and the photos or videos you upload are stored so the people you share them with can see them. A place you confirm on the map is saved with that trip entry. TripThread does not read your location, camera, or library in the background.',
+                    'Your profile, trips, messages, and the photos or videos you upload are stored so the people you share them with can see them. A place you confirm on the map is saved with that trip entry. TripThrd does not read your location, camera, or library in the background.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurface,
                       height: 1.4,

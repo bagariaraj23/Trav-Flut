@@ -250,9 +250,10 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.amber.shade50,
+            color: AppTheme.upcoming.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.amber.shade200, width: 1),
+            border: Border.all(
+                color: AppTheme.upcoming.withValues(alpha: 0.4), width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -263,16 +264,16 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.amber.shade800,
+                    color: AppTheme.upcoming,
                   ),
                 )
               else
-                Icon(Icons.access_time, color: Colors.amber.shade700, size: 16),
+                Icon(Icons.access_time, color: AppTheme.upcoming, size: 16),
               const SizedBox(width: 4),
               Text(
                 'Pending',
                 style: TextStyle(
-                  color: Colors.amber.shade900,
+                  color: AppTheme.upcoming,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -317,7 +318,7 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
             onPressed: () => Navigator.of(context).pop(true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Colors.white,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             child: const Text('Remove'),
           ),
@@ -477,6 +478,7 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(ctx, _LeaveTripChoice.removeEntries),
             child: const Text('Remove my entries'),

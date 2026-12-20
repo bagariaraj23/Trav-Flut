@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,6 @@ import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/providers/chat_provider.dart';
 import 'package:tripthread/models/trip.dart';
 import 'package:tripthread/models/user.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
@@ -272,29 +272,31 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 icon: const Icon(Icons.arrow_back, color: Colors.white),
                 onPressed: _leaveTrip,
               ),
-              flexibleSpace: FlexibleSpaceBar(
-                titlePadding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  bottom: landscape ? 56 : 88,
+              // The header stays dark, expanded or collapsed, so its icons are
+              // white in both themes.
+              backgroundColor: AppTheme.ink,
+              foregroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              systemOverlayStyle: SystemUiOverlayStyle.light,
+              flexibleSpace: LayoutBuilder(
+                builder: (context, box) => FlexibleSpaceBar(
+                // The bar shows the title only once collapsed. Expanded, the
+                // title is laid out with the chips below so they cannot overlap.
+                expandedTitleScale: 1,
+                titlePadding: const EdgeInsetsDirectional.only(
+                  start: 56,
+                  end: 200,
+                  bottom: 16,
                 ),
-                title: Text(
-                  _trip?.title ?? 'Trip Not Found',
-                  style: GoogleFonts.playfairDisplay(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    shadows: const [
-                      Shadow(
-                        offset: Offset(0, 1),
-                        blurRadius: 3,
-                        color: Colors.black54,
+                title: box.maxHeight >
+                        kToolbarHeight + MediaQuery.of(context).padding.top + 8
+                    ? null
+                    : Text(
+                        _trip?.title ?? 'Trip Not Found',
+                        style: _headerTitleStyle(18),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                       ),
-                    ],
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
                 background: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -335,7 +337,18 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                               left: 16,
                               right: 16,
                               bottom: 12,
-                              child: Wrap(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _trip!.title,
+                                    style: _headerTitleStyle(24),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: landscape ? 1 : 2,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
@@ -352,6 +365,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                                       Icons.place,
                                       _destinationLabel,
                                     ),
+                                ],
+                              ),
                                 ],
                               ),
                             ),
@@ -402,6 +417,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                       ),
                   ],
                 ),
+              ),
               ),
               actions: [
                 if (_trip != null && _isOwnerOrParticipant())
@@ -516,8 +532,20 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     );
   }
 
+  TextStyle _headerTitleStyle(double size) => TextStyle(
+        fontFamily: AppTheme.displayFont,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        fontSize: size,
+        height: 1.2,
+        shadows: const [
+          Shadow(offset: Offset(0, 1), blurRadius: 3, color: Colors.black54),
+        ],
+      );
+
   Widget _buildDefaultCover() {
     return TripCoverPlaceholder(
+      showContent: false,
       title: _trip?.title,
       destination: _trip != null && _trip!.destinations.isNotEmpty
           ? _trip!.destinations.first
@@ -875,13 +903,13 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   _buildStatItem(
                     Icons.photo_library,
                     '${_trip!.entryCount}',
-                    'Entries',
+                    _trip!.entryCount == 1 ? 'Entry' : 'Entries',
                   ),
                   const SizedBox(width: 16),
                   _buildStatItem(
                     Icons.people,
                     '${_trip!.participantCount}',
-                    'Participants',
+                    _trip!.participantCount == 1 ? 'Participant' : 'Participants',
                   ),
                   if (_trip!.type != null) ...[
                     const SizedBox(width: 16),
@@ -955,6 +983,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () =>
                 Navigator.pop(ctx, _TripDetailLeaveChoice.removeEntries),
@@ -1095,7 +1124,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.secondary,
+                  backgroundColor: AppTheme.accent,
                   foregroundColor: Theme.of(context).colorScheme.onSecondary,
                 ),
                 icon: const Icon(Icons.add),
@@ -1132,8 +1161,13 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                     return LoadingButton(
                       onPressed: _endTrip,
                       isLoading: tripProvider.isLoading,
-                      style: OutlinedButton.styleFrom(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
                         foregroundColor: Theme.of(context).colorScheme.error,
+                        disabledBackgroundColor: Colors.transparent,
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                       child: const Text('End Trip'),
                     );

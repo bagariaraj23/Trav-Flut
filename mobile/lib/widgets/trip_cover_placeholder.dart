@@ -8,12 +8,16 @@ class TripCoverPlaceholder extends StatelessWidget {
   final double iconSize;
   final bool compact;
 
+  /// False leaves only the wash, for headers that draw their own text.
+  final bool showContent;
+
   const TripCoverPlaceholder({
     super.key,
     this.title,
     this.destination,
     this.iconSize = 40,
     this.compact = false,
+    this.showContent = true,
   });
 
   String get _label {
@@ -38,7 +42,9 @@ class TripCoverPlaceholder extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppTheme.brandWash(Theme.of(context).brightness),
       ),
-      child: Center(
+      child: !showContent
+          ? null
+          : Center(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
           child: Column(

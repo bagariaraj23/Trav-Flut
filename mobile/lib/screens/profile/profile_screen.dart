@@ -769,7 +769,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: ElevatedButton(
                     onPressed: isLoading ? null : _handleFollowToggle,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.secondary,
+                      backgroundColor: AppTheme.accent,
                       foregroundColor: Theme.of(context).colorScheme.onSecondary,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
@@ -840,7 +840,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   return ElevatedButton(
                     onPressed: isProcessing ? null : _handleFollowToggle,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.secondary,
+                      backgroundColor: AppTheme.accent,
                       foregroundColor: Theme.of(context).colorScheme.onSecondary,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),

@@ -2,7 +2,7 @@ name: tripthread
 description: "TripThread - Travel Social Media Platform"
 publish_to: "none"
 
-version: 1.0.0+6
+version: 1.0.0+7
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -31,7 +31,6 @@ dependencies:
 
   # UI Components
   cupertino_icons: ^1.0.6
-  google_fonts: ^6.3.2
 
   # Form Validation
   form_field_validator: ^1.1.0
@@ -95,15 +94,63 @@ flutter:
   assets:
     - .env
     - assets/images/
+    - assets/fonts/OFL-DMSans.txt
+    - assets/fonts/OFL-PlayfairDisplay.txt
     # - assets/icons/
 
-  # fonts:
-  #   - family: Inter
-  #     fonts:
-  #       - asset: assets/fonts/Inter-Regular.ttf
-  #       - asset: assets/fonts/Inter-Medium.ttf
-  #         weight: 500
-  #       - asset: assets/fonts/Inter-SemiBold.ttf
-  #         weight: 600
-  #       - asset: assets/fonts/Inter-Bold.ttf
-  #         weight: 700
+  # Bundled so text never depends on a download at runtime.
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/DMSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/DMSans-800.ttf
+          weight: 800
+        - asset: assets/fonts/DMSans-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/DMSans-500-italic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/DMSans-600-italic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/DMSans-700-italic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/DMSans-800-italic.ttf
+          weight: 800
+          style: italic
+    - family: Playfair Display
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlayfairDisplay-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlayfairDisplay-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlayfairDisplay-800.ttf
+          weight: 800
+        - asset: assets/fonts/PlayfairDisplay-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/PlayfairDisplay-500-italic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/PlayfairDisplay-600-italic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/PlayfairDisplay-700-italic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/PlayfairDisplay-800-italic.ttf
+          weight: 800
+          style: italic

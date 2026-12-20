@@ -1,6 +1,6 @@
 {
-    "name": "TripThread",
-    "short_name": "TripThread",
+    "name": "TripThrd",
+    "short_name": "TripThrd",
     "start_url": ".",
     "display": "browser",
     "background_color": "#FAF8F4",

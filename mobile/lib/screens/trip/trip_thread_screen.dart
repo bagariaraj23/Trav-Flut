@@ -12,7 +12,7 @@ import 'package:tripthread/widgets/sheets/place_search_sheet.dart';
 import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
-import 'package:tripthread/widgets/floating_trip_nav_button.dart';
+import 'package:tripthread/widgets/trip_nav_action.dart';
 import 'package:tripthread/screens/trip/trip_money_pane.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
@@ -184,7 +184,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           });
         }
       } catch (e) {
-        debugPrint('[TripThread] Failed to initialize video preview: $e');
+        debugPrint('[TripThrd] Failed to initialize video preview: $e');
         if (mounted) {
           setState(() {
             _pendingVideoInitialized = false;
@@ -228,7 +228,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         });
       }
     } catch (e) {
-      debugPrint('[TripThread] Failed to load participants: $e');
+      debugPrint('[TripThrd] Failed to load participants: $e');
     }
   }
 
@@ -552,7 +552,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
   Future<void> _addEntry() async {
     if (_isSubmitting) {
       debugPrint(
-        '[TripThread] Submission already in progress, ignoring duplicate call',
+        '[TripThrd] Submission already in progress, ignoring duplicate call',
       );
       return;
     }
@@ -587,7 +587,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         case ThreadEntryType.location:
           if (_selectedPlace != null) {
             debugPrint(
-              '[TripThread] Adding location entry with placeId: ${_selectedPlace!.id}',
+              '[TripThrd] Adding location entry with placeId: ${_selectedPlace!.id}',
             );
 
             final text = _textController.text.trim();
@@ -897,7 +897,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         allSucceeded = false;
         if (mounted) {
           debugPrint(
-            '[TripThread] Failed to upload media item ${index + 1}/${allMedia.length}: $e',
+            '[TripThrd] Failed to upload media item ${index + 1}/${allMedia.length}: $e',
           );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -1061,6 +1061,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
             onPressed: _leaveThread,
           ),
           actions: [
+            const TripNavAction(toHome: true),
             if (isMember)
               IconButton(
                 tooltip: _moneyPaneSelected ? 'Trip thread' : 'Money',
@@ -1128,8 +1129,6 @@ class _TripThreadScreenState extends State<TripThreadScreen>
               // Mention autocomplete menu - positioned relative to text field
               if (_mentionQuery != null)
                 Builder(builder: (context) => _buildMentionMenu(context)),
-              // Floating navigation button for ongoing trips
-              const FloatingTripNavButton(),
             ],
           ),
         ),
@@ -1516,6 +1515,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialogCtx).colorScheme.error,
+              foregroundColor: Theme.of(dialogCtx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(dialogCtx, true),
             child: const Text('Delete'),

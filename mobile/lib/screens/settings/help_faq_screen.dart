@@ -84,7 +84,7 @@ class _HelpFaqScreenState extends State<HelpFaqScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Short answers for how TripThread works.',
+              'Short answers for how TripThrd works.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

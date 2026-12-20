@@ -84,13 +84,13 @@ class ShareProvider extends ChangeNotifier {
       final shareText = [
         if (text != null && text.isNotEmpty) text,
         link.webUrl,
-        'Open in TripThread: ${link.primaryAppDeepLink}',
+        'Open in TripThrd: ${link.primaryAppDeepLink}',
       ].join('\n\n');
 
       // Use share_plus to open the native share dialog
       await Share.share(
         shareText,
-        subject: subject ?? 'Check this out on TripThread!',
+        subject: subject ?? 'Check this out on TripThrd!',
       );
 
       debugPrint('[ShareProvider] Share dialog opened successfully');

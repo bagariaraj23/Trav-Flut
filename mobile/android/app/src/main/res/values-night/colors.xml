@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppTheme.darkBackground -->
+    <color name="splash_background">#FF18140F</color>
+</resources>

@@ -21,12 +21,12 @@ class LoadingButton extends StatelessWidget {
       onPressed: isLoading ? null : onPressed,
       style: style,
       child: isLoading
-          ? const SizedBox(
+          ? SizedBox(
               width: 48, // ensures enough room for all three bounces
               height: 20,
               child: Center(
                 child: SpinKitThreeBounce(
-                  color: Colors.white,
+                  color: style?.foregroundColor?.resolve({}) ?? Colors.white,
                   size: 12,
                 ),
               ),

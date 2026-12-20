@@ -1,3 +1,4 @@
+import 'package:tripthread/widgets/trip_nav_action.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -215,6 +216,7 @@ class _DiscoverTabState extends State<DiscoverTab> {
       appBar: AppBar(
         centerTitle: false,
         title: const Text('Discover'),
+        actions: const [TripNavAction()],
         elevation: 0,
       ),
       body: AppLayout.reading(
@@ -533,10 +535,10 @@ class _DiscoverTabState extends State<DiscoverTab> {
         if (userProvider.discoverUsers.isEmpty &&
             userProvider.discoverError == null) {
           if (embedded) {
-            return const Center(
+            return Center(
               child: Text(
                 'No people found',
-                style: TextStyle(color: Colors.grey),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
             );
           }

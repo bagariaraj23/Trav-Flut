@@ -341,8 +341,8 @@ class SettingsScreen extends StatelessWidget {
                   context: context,
                   icon: Icons.delete_outline,
                   title: 'Delete Account',
-                  iconColor: AppTheme.errorColor,
-                  textColor: AppTheme.errorColor,
+                  iconColor: Theme.of(context).colorScheme.error,
+                  textColor: Theme.of(context).colorScheme.error,
                   onTap: () {
                     showDialog(
                       context: context,
@@ -351,9 +351,9 @@ class SettingsScreen extends StatelessWidget {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          title: const Text(
+                          title: Text(
                             'Delete Account',
-                            style: TextStyle(color: AppTheme.errorColor),
+                            style: TextStyle(color: Theme.of(context).colorScheme.error),
                           ),
                           content: const Text(
                             'Are you sure you want to delete your account? '
@@ -405,7 +405,7 @@ class SettingsScreen extends StatelessWidget {
                                 }
                               },
                               style: TextButton.styleFrom(
-                                foregroundColor: AppTheme.errorColor,
+                                foregroundColor: Theme.of(context).colorScheme.error,
                               ),
                               child: const Text('Delete Account'),
                             ),

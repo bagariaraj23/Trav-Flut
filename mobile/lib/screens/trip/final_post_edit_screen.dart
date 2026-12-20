@@ -1,3 +1,4 @@
+import 'package:tripthread/utils/count_label.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -660,7 +661,7 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
                 ),
                 _MetadataChip(
                   icon: Icons.note_alt,
-                  label: '${_trip!.entryCount} entries',
+                  label: countLabel(_trip!.entryCount, 'entry', 'entries'),
                 ),
               ],
             ),
