@@ -238,7 +238,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     // Consumer2 listens to both Auth and User providers for state changes.
-    return Consumer3<AuthProvider, UserProvider, TripProvider>(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        context.go('/home', extra: {'explicitHome': true});
+      },
+      child: Consumer3<AuthProvider, UserProvider, TripProvider>(
       builder: (context, authProvider, userProvider, tripProvider, child) {
         final currentUser = authProvider.currentUser;
         final user = userProvider.getUser(widget.userId);
@@ -275,20 +281,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
         // debugPrint('[ProfileScreen] pendingRequests: ${}');
 
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, result) {
-            if (didPop) return;
-            context.go('/home', extra: {'explicitHome': true});
-          },
-          child: Scaffold(
+        return Scaffold(
             appBar: AppBar(
               title: Text(user.username ?? 'Profile'),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () =>
-                    context.go('/home', extra: {'explicitHome': true}),
-              ),
               actions: _buildAppBarActions(
                 context,
                 user,
@@ -329,9 +324,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             ),
-          ),
-        );
+          );
       },
+    ),
     );
   }
 
