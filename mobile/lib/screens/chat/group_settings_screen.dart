@@ -279,7 +279,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
 
     if (conversation == null) {
       return PopScope(
-        canPop: false,
+        canPop: GoRouter.of(context).canPop(),
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
           _leave();
@@ -314,7 +314,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
 
     final avatarLabel = name;
     return PopScope(
-      canPop: false,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _leave();

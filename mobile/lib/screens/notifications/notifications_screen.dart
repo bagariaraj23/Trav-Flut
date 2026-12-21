@@ -232,9 +232,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void _navigateToThread(String tripId, {String? highlightEntryId}) {
     context.push(
       '/trip/$tripId/thread',
-      extra: highlightEntryId != null && highlightEntryId.isNotEmpty
-          ? {'highlightEntryId': highlightEntryId}
-          : null,
+      extra: <String, dynamic>{
+        'from': '/notifications',
+        if (highlightEntryId != null && highlightEntryId.isNotEmpty)
+          'highlightEntryId': highlightEntryId,
+      },
+    );
+  }
+
+  void _navigateToPost(
+    String entityType,
+    String entityId, {
+    String? scrollToCommentId,
+  }) {
+    context.push(
+      '/post/$entityType/$entityId',
+      extra: <String, dynamic>{
+        'from': '/notifications',
+        if (scrollToCommentId != null && scrollToCommentId.isNotEmpty)
+          'scrollToCommentId': scrollToCommentId,
+      },
     );
   }
 
@@ -283,11 +300,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return;
     }
 
-    context.push(
-      '/post/$navEntityType/$navEntityId',
-      extra: scrollToCommentId != null && scrollToCommentId.isNotEmpty
-          ? {'scrollToCommentId': scrollToCommentId}
-          : null,
+    _navigateToPost(
+      navEntityType,
+      navEntityId,
+      scrollToCommentId: scrollToCommentId,
     );
     unawaited(_markNotificationsAsRead(group, userProvider));
   }
@@ -382,11 +398,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       } else if (n.navEntityType != null &&
           n.navEntityId != null &&
           n.navEntityId!.isNotEmpty) {
-        context.push(
-          '/post/${n.navEntityType}/${n.navEntityId}',
-          extra: n.scrollToCommentId != null
-              ? {'scrollToCommentId': n.scrollToCommentId}
-              : null,
+        _navigateToPost(
+          n.navEntityType!,
+          n.navEntityId!,
+          scrollToCommentId: n.scrollToCommentId,
         );
       } else {
         context.go('/home');
@@ -403,11 +418,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return;
       }
 
-      context.push(
-        '/post/$navEntityType/$navEntityId',
-        extra: scrollToCommentId != null
-            ? {'scrollToCommentId': scrollToCommentId}
-            : null,
+      _navigateToPost(
+        navEntityType,
+        navEntityId,
+        scrollToCommentId: scrollToCommentId,
       );
       unawaited(_markNotificationsAsRead([n], userProvider));
     }

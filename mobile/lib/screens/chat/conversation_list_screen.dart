@@ -42,23 +42,18 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
   }
 
   void _leave() {
-    final returnTo = chatReturnLocation(context);
-    if (returnTo != null) {
-      context.go(returnTo);
-      return;
-    }
     if (context.canPop()) {
       context.pop();
       return;
     }
-    context.go('/home');
+    final returnTo = chatReturnLocation(context);
+    context.go(returnTo ?? '/home');
   }
 
   @override
   Widget build(BuildContext context) {
-    final returnTo = chatReturnLocation(context);
     return PopScope(
-      canPop: returnTo == null && GoRouter.of(context).canPop(),
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _leave();

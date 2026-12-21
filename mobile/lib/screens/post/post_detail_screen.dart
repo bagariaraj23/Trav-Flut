@@ -166,6 +166,23 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     return 'Just now';
   }
 
+  void _leavePost() {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    final extra = GoRouterState.of(context).extra;
+    final from = extra is Map ? extra['from'] : null;
+    if (from is String &&
+        from.startsWith('/') &&
+        !from.startsWith('//') &&
+        !from.contains('://')) {
+      context.go(from);
+      return;
+    }
+    context.go('/home');
+  }
+
   @override
   Widget build(BuildContext context) {
     final uid = context.watch<AuthProvider>().currentUser?.id;
@@ -173,12 +190,17 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         uid != null &&
         _post!.displayAuthorId == uid;
 
-    return Scaffold(
+    return PopScope(
+      canPop: GoRouter.of(context).canPop(),
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _leavePost();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: const Text('Post'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: _leavePost,
         ),
         actions: [
           if (isOwner)
@@ -204,6 +226,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         ],
       ),
       body: _buildBody(),
+    ),
     );
   }
 
@@ -426,8 +449,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       TextButton(
                         onPressed: () {
                           context.push(
-                            '/trip/${post.tripId}',
-                            extra: {'from': '/post'},
+                            '/trip/${post.tripId}/thread',
+                            extra: {'from': '/post/${widget.entityType}/${widget.entityId}'},
                           );
                         },
                         child: const Text('View Trip'),

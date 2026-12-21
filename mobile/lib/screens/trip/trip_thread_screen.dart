@@ -996,12 +996,19 @@ class _TripThreadScreenState extends State<TripThreadScreen>
 
   /// Leaves the thread without calling [context.pop] from a PopScope callback
   /// (that re-enters the navigator while locked and throws `!_debugLocked`).
+  /// When this route was pushed, [PopScope.canPop] lets the navigator reverse
+  /// the page. The app bar uses the same pop so back does not open the older
+  /// trip overview.
   void _leaveThread({String? fallback}) {
     if (!mounted) return;
+    if (GoRouter.of(context).canPop()) {
+      context.pop();
+      return;
+    }
     final extra = GoRouterState.of(context).extra;
-    final from = (extra is Map && extra['from'] != null)
+    final from = (extra is Map && extra['from'] is String)
         ? extra['from'] as String
-        : (fallback ?? '/trip/${widget.tripId}');
+        : (fallback ?? '/home');
     context.go(
       from,
       extra: from == '/home' ? {'explicitHome': true} : null,
@@ -1012,7 +1019,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
   Widget build(BuildContext context) {
     if (_isLoading) {
       return PopScope(
-        canPop: false,
+        canPop: GoRouter.of(context).canPop(),
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
           _leaveThread(fallback: '/home');
@@ -1023,7 +1030,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
 
     if (_trip == null) {
       return PopScope(
-        canPop: false,
+        canPop: GoRouter.of(context).canPop(),
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
           _leaveThread(fallback: '/home');
@@ -1042,7 +1049,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         _trip!.status == TripStatus.ongoing && isMember;
 
     return PopScope(
-      canPop: false,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
         _leaveThread();

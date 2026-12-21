@@ -635,7 +635,7 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
           if (context.canPop()) {
             context.pop();
           } else {
-            context.go('/trip/${widget.tripId}');
+            context.go('/trip/${widget.tripId}/thread');
           }
         }
       },
@@ -649,7 +649,7 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
               if (context.canPop()) {
                 context.pop();
               } else {
-                context.go('/trip/${widget.tripId}');
+                context.go('/trip/${widget.tripId}/thread');
               }
             },
           ),
