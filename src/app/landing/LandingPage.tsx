@@ -82,19 +82,11 @@ export default function LandingPage({
 
       <header className="sticky top-0 z-10 border-b border-ink/5 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <a href="/" className="flex min-w-0 items-center gap-2">
-            <img
-              src="/tripthread-icon.svg"
-              alt=""
-              className="h-9 w-9 shrink-0 sm:hidden"
-            />
-            <span className="truncate font-display text-xl tracking-tight sm:hidden">
-              TripThread
-            </span>
+          <a href="/" className="flex shrink-0 items-center">
             <img
               src="/tripthread-logo.svg"
-              alt="TripThread"
-              className="hidden h-12 w-auto sm:block"
+              alt="TripThrd"
+              className="h-7 w-auto max-w-[42vw] object-contain object-left sm:h-10 md:h-12"
             />
           </a>
           <nav className="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Account">
@@ -106,7 +98,7 @@ export default function LandingPage({
             </a>
             <a
               href="/support"
-              className="inline-flex items-center rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="hidden items-center rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex"
             >
               Support
             </a>
@@ -201,7 +193,7 @@ export default function LandingPage({
                 The trip is the story.
               </h2>
               <p className="mt-3 max-w-md text-base leading-relaxed text-cream/75">
-                Open TripThread, start the next one, and keep the thread as you travel.
+                Open TripThrd, start the next one, and keep the thread as you travel.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -218,7 +210,7 @@ export default function LandingPage({
 
       <footer className="border-t border-ink/5">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <img src="/tripthread-logo.svg" alt="TripThread" className="h-7" />
+          <img src="/tripthread-logo.svg" alt="TripThrd" className="h-7 w-auto" />
           <div className="flex max-w-sm flex-col gap-2 sm:items-end">
             <a href="/support" className="text-sm font-medium text-ink underline-offset-4 hover:underline">
               Support

@@ -34,7 +34,7 @@
 
   <!-- Wordmark -->
   <text x="54" y="33" font-family="'Nunito', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.3" fill="#1E293B">
-    Trip<tspan fill="#0EA5E9">Thread</tspan>
+    Trip<tspan fill="#0EA5E9">Thrd</tspan>
   </text>
 
   <defs>

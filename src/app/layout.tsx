@@ -9,7 +9,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata = {
-  title: "TripThread",
+  title: "TripThrd",
   description:
     "Capture journeys. Share stories. A travel-focused social platform for documenting and sharing your adventures.",
   icons: {

@@ -186,7 +186,7 @@ export default function ThanksExperience({
       </div>
       <header className="relative z-30 mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
         <a href="/" className="font-display text-2xl tracking-tight">
-          TripThread
+          TripThrd
         </a>
         <a href="/" className="text-sm font-medium text-ink-soft hover:text-ink">
           Back
@@ -200,14 +200,14 @@ export default function ThanksExperience({
           </h1>
           <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-ink-soft">
             {problem
-              ? "You can try again from the TripThread page. If your bank shows the payment, keep the receipt."
+              ? "You can try again from the TripThrd page. If your bank shows the payment, keep the receipt."
               : names.length > 0
-                ? "It keeps TripThread going. The names drifting past are people who chipped in."
-                : "It keeps TripThread going."}
+                ? "It keeps TripThrd going. The names drifting past are people who chipped in."
+                : "It keeps TripThrd going."}
           </p>
           {!problem && (
             <p className="mt-3 text-sm text-ink-soft" role="status">
-              Taking you back to TripThread{secondsLeft > 0 ? ` in ${secondsLeft}s` : ""}.
+              Taking you back to TripThrd{secondsLeft > 0 ? ` in ${secondsLeft}s` : ""}.
             </p>
           )}
           {names.length > 0 && (
@@ -221,7 +221,7 @@ export default function ThanksExperience({
             href={problem ? "/#chip-in" : "/"}
             className="mt-8 inline-flex items-center justify-center rounded-full bg-accent px-5 py-3 text-base font-medium text-white transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {problem ? "Try again" : "Back to TripThread"}
+            {problem ? "Try again" : "Back to TripThrd"}
           </a>
         </div>
       </main>
