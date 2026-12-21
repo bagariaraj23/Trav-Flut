@@ -224,7 +224,7 @@ export default function LandingPage({
               </a>
             </div>
             <p className="text-sm leading-relaxed text-ink-soft sm:text-right">
-              Capture journeys. Share stories. Password reset links from your email open on this site.
+              Capture journeys. Share stories.
             </p>
           </div>
         </div>
