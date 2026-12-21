@@ -29,6 +29,7 @@ import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/services/deep_link_service.dart';
 import 'package:tripthread/services/google_sign_in_service.dart';
 import 'package:tripthread/screens/splash_screen.dart';
+import 'package:tripthread/widgets/web_keyboard_inset_guard.dart';
 import 'package:tripthread/screens/auth/login_screen.dart';
 import 'package:tripthread/screens/auth/signup_screen.dart';
 import 'package:tripthread/screens/auth/forgot_password_screen.dart';
@@ -851,7 +852,8 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
-        return Stack(
+        return WebKeyboardInsetGuard(
+          child: Stack(
           children: [
             AuthGate(child: child ?? const SizedBox.shrink()),
             // Splash overlay listens only to routingNotifier to avoid heavy rebuilds
@@ -887,6 +889,7 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
             // NEW: intelligent toast handler
             const ConnectivityToastHandler(),
           ],
+        ),
         );
       },
     );

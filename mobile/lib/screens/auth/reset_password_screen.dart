@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -96,6 +97,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     final spacing = AppLayout.authSpacing(context);
     return Scaffold(
+      resizeToAvoidBottomInset: !kIsWeb,
       appBar: AppBar(
         title: const Text('Reset Password'),
         leading: IconButton(

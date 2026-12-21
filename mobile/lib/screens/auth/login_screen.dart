@@ -85,6 +85,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final spacing = AppLayout.authSpacing(context);
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      resizeToAvoidBottomInset: !kIsWeb,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(spacing.pagePadding),

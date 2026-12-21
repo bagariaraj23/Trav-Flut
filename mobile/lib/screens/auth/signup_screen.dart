@@ -70,6 +70,8 @@ class _SignupScreenState extends State<SignupScreen> {
         SystemNavigator.pop();
       },
       child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        resizeToAvoidBottomInset: !kIsWeb,
         body: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(spacing.pagePadding),
