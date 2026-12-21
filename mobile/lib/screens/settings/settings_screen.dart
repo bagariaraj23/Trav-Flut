@@ -263,6 +263,13 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(),
                 _buildSettingsTile(
                   context: context,
+                  icon: Icons.policy_outlined,
+                  title: 'Terms and policy',
+                  onTap: () => context.push('/legal'),
+                ),
+                const Divider(),
+                _buildSettingsTile(
+                  context: context,
                   icon: Icons.lock_outline,
                   title: 'Change Password',
                   onTap: () {

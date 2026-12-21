@@ -49,6 +49,7 @@ import 'package:tripthread/screens/trip/final_post_edit_screen.dart';
 import 'package:tripthread/screens/profile/follow_requests_screen.dart';
 import 'package:tripthread/screens/profile/trip_invitations_screen.dart';
 import 'package:tripthread/screens/settings/help_faq_screen.dart';
+import 'package:tripthread/screens/settings/legal_screen.dart';
 import 'package:tripthread/screens/settings/permissions_screen.dart';
 import 'package:tripthread/screens/settings/safety_list_screen.dart';
 import 'package:tripthread/screens/settings/settings_screen.dart';
@@ -525,6 +526,8 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
           }
 
           final isShareLink = location.startsWith('/share/');
+          final isLegalPage =
+              location == '/legal' || location.startsWith('/legal/');
           final isAuthPage = location == '/login' ||
               location == '/signup' ||
               location == '/forgot-password' ||
@@ -532,7 +535,7 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
 
           // Redirect to login if not authenticated and not on auth/share pages.
           // Share links must stay reachable logged-out so the token is not dropped.
-          if (!isLoggedIn && !isAuthPage && !isShareLink) {
+          if (!isLoggedIn && !isAuthPage && !isShareLink && !isLegalPage) {
             debugPrint('[GoRouter] Not logged in, redirecting to /login');
             return '/login';
           }
@@ -545,7 +548,8 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
           if (isLoggedIn &&
               requiresProfileCompletion &&
               location != '/complete-profile' &&
-              !isShareLink) {
+              !isShareLink &&
+              !isLegalPage) {
             debugPrint(
               '[GoRouter] Profile incomplete, redirecting to /complete-profile',
             );
@@ -815,6 +819,16 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
             path: '/settings/help',
             builder: (context, state) => HelpFaqScreen(
               initialTopic: state.uri.queryParameters['topic'],
+            ),
+          ),
+          GoRoute(
+            path: '/legal',
+            builder: (context, state) => const LegalHubScreen(),
+          ),
+          GoRoute(
+            path: '/legal/:documentId',
+            builder: (context, state) => LegalDocumentScreen(
+              documentId: state.pathParameters['documentId']!,
             ),
           ),
           GoRoute(

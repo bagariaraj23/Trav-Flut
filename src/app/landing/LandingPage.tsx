@@ -212,9 +212,17 @@ export default function LandingPage({
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <img src="/tripthread-logo.svg" alt="TripThrd" className="h-7 w-auto" />
           <div className="flex max-w-sm flex-col gap-2 sm:items-end">
-            <a href="/support" className="text-sm font-medium text-ink underline-offset-4 hover:underline">
-              Support
-            </a>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 sm:justify-end">
+              <a href="/support" className="text-sm font-medium text-ink underline-offset-4 hover:underline">
+                Support
+              </a>
+              <a href="/privacy" className="text-sm font-medium text-ink underline-offset-4 hover:underline">
+                Privacy
+              </a>
+              <a href="/terms" className="text-sm font-medium text-ink underline-offset-4 hover:underline">
+                Terms
+              </a>
+            </div>
             <p className="text-sm leading-relaxed text-ink-soft sm:text-right">
               Capture journeys. Share stories. Password reset links from your email open on this site.
             </p>
