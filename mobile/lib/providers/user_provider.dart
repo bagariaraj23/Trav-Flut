@@ -356,12 +356,14 @@ class UserProvider extends ChangeNotifier {
 
   Future<void> _loadPendingFollowRequests() async {
     _isFollowRequestsLoading = true;
+    _followRequestsError = null;
     notifyListeners();
     try {
       final response = await _apiService.getPendingFollowRequests();
       if (response.success && response.data != null) {
         _pendingFollowRequests.clear();
         _pendingFollowRequests.addAll(response.data!);
+        _followRequestsError = null;
       } else {
         _followRequestsError =
             response.error ?? "Failed to load follow requests";
@@ -605,6 +607,7 @@ class UserProvider extends ChangeNotifier {
         _discoverUsers.addAll(page.users);
         _discoverUsersTotal = page.total;
         _hasMoreUsers = page.hasNext;
+        _discoverError = null;
         if (_hasMoreUsers) {
           _discoverPage++;
         }

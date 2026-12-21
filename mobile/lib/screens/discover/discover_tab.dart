@@ -550,7 +550,8 @@ class _DiscoverTabState extends State<DiscoverTab> {
           );
         }
 
-        if (userProvider.discoverError != null) {
+        if (userProvider.discoverError != null &&
+            userProvider.discoverUsers.isEmpty) {
           return AppFeedback.error(
             context: context,
             title: 'Couldn’t load people',
@@ -616,7 +617,8 @@ class _DiscoverTabState extends State<DiscoverTab> {
           );
         }
 
-        if (feedProvider.discoverTripsError != null) {
+        if (feedProvider.discoverTripsError != null &&
+            feedProvider.discoverTrips.isEmpty) {
           return AppFeedback.error(
             context: context,
             title: 'Couldn’t load trips',

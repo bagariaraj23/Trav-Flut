@@ -1124,10 +1124,13 @@ class ApiService {
         '[ApiService] Get pending follow requests response: ${response.statusCode}',
       );
 
-      if (response.data['success'] && response.data['data'] != null) {
-        final List<dynamic> requestsData = response.data['data'];
-        final requests = requestsData
-            .map((data) => FollowRequestDto.fromJson(data))
+      final body = response.data;
+      if (body is Map && body['success'] == true && body['data'] is List) {
+        final requests = (body['data'] as List)
+            .whereType<Map>()
+            .map((data) => FollowRequestDto.fromJson(
+                  Map<String, dynamic>.from(data),
+                ))
             .toList();
         return ApiResponse<List<FollowRequestDto>>(
           success: true,
@@ -1143,9 +1146,11 @@ class ApiService {
       debugPrint(
         '[ApiService] Get pending follow requests DioException: ${e.message}',
       );
+      final data = e.response?.data;
+      final message = data is Map ? data['error'] as String? : null;
       return ApiResponse<List<FollowRequestDto>>(
         success: false,
-        error: e.response?.data['error'] ?? 'Network error occurred',
+        error: message ?? 'Network error occurred',
       );
     } catch (e) {
       debugPrint(

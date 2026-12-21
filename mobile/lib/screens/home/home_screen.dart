@@ -540,7 +540,8 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
             );
           }
 
-          if (feedProvider.homeFeedError != null) {
+          if (feedProvider.homeFeedError != null &&
+              feedProvider.homeFeedPosts.isEmpty) {
             return AppFeedback.error(
               context: context,
               title: 'Couldn’t load your feed',
