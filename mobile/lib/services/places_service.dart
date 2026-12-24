@@ -9,23 +9,28 @@ class PlacesService {
 
   Future<List<Place>> searchPlaces(String query, {int limit = 10}) async {
     try {
-      // Get current location if available
-      final location = await _locationService.getCurrentLocation();
+      // Bias search toward a cached fix when one exists. A fresh GPS lookup
+      // should not delay or fail place search.
+      final location = await _locationService.getLastKnownLocation();
 
       final response = await _api.searchPlaces(
-          query: query,
-          lat: location?.latitude,
-          lng: location?.longitude,
-          limit: limit);
+        query: query,
+        lat: location?.latitude,
+        lng: location?.longitude,
+        limit: limit,
+      );
 
       if (response.success && response.data != null) {
         return response.data ?? [];
       }
 
-      return [];
+      throw Exception(
+        response.error ??
+            'Could not search places. Check your connection and try again.',
+      );
     } catch (e) {
       debugPrint('[PlacesService] Search error: $e');
-      return [];
+      rethrow;
     }
   }
 

@@ -62,12 +62,14 @@ class PlaceProvider extends ChangeNotifier {
           debugPrint(
               '[PlaceProvider] Search successful. Found ${_searchResults.length} results.');
         } else {
-          _searchError = response.error ?? 'Failed to search places';
+          _searchError = response.error ??
+              'Could not search places. Check your connection and try again.';
           _searchResults = [];
           debugPrint('[PlaceProvider] Search failed: $_searchError');
         }
       } catch (e) {
-        _searchError = 'An unexpected error occurred during search: $e';
+        _searchError =
+            'Could not search places. Check your connection and try again.';
         _searchResults = [];
         debugPrint('[PlaceProvider] Place search EXCEPTION: $e');
       } finally {

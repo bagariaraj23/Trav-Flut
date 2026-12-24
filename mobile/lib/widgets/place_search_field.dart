@@ -69,7 +69,11 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
       debugPrint('Error searching places: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error searching places: $e')),
+        SnackBar(
+          content: Text(
+            'Could not search places. Check your connection and try again.',
+          ),
+        ),
       );
     } finally {
       setState(() {

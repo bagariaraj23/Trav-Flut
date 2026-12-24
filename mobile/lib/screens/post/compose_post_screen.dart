@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:tripthread/models/place.dart';
 import 'package:tripthread/models/trip.dart';
@@ -8,6 +9,7 @@ import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
+import 'package:tripthread/utils/user_facing_error.dart';
 import 'package:tripthread/widgets/sheets/map_picker_sheet_mobile.dart';
 
 /// A post that is not attached to a trip: caption, phone photos, optional place.
@@ -33,6 +35,8 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
   bool _uploading = false;
   bool _saving = false;
   String? _error;
+  int _uploadDone = 0;
+  int _uploadTotal = 0;
 
   bool get _editing => (_draftId ?? widget.postId) != null;
   String? get _postId => _draftId ?? widget.postId;
@@ -64,7 +68,10 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
     if (!response.success || response.data == null) {
       setState(() {
         _loading = false;
-        _error = response.error ?? 'Could not open that post';
+        _error = userFacingError(
+          response.error,
+          fallback: 'Could not open that post',
+        );
       });
       return;
     }
@@ -79,33 +86,70 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
     setState(() => _loading = false);
   }
 
-  Future<void> _addPhoto({required bool fromCamera}) async {
+  Future<void> _addPhotos({required bool fromCamera}) async {
     if (_uploading || _media.length >= 12) return;
+    final mediaService = context.read<MediaService>();
     try {
-      final file = await context.read<MediaService>().pickImage(
-            fromCamera: fromCamera,
-          );
-      if (file == null || !mounted) return;
-      setState(() => _uploading = true);
-      final media = await context.read<MediaService>().uploadMediaToCloudinary(
-            file: file,
-            usage: 'user_post',
-          );
-      if (!mounted) return;
-      if (media == null || media.url.isEmpty) {
-        throw Exception('The photo did not upload');
+      final remaining = 12 - _media.length;
+      final files = <XFile>[];
+      if (fromCamera) {
+        final file = await mediaService.pickImage(fromCamera: true);
+        if (file != null) files.add(file);
+      } else {
+        files.addAll(await mediaService.pickMultipleImages(limit: remaining));
       }
-      if (!_media.contains(media.url)) {
-        setState(() => _media.add(media.url));
+      if (files.isEmpty || !mounted) return;
+
+      setState(() {
+        _uploading = true;
+        _uploadDone = 0;
+        _uploadTotal = files.length;
+        _error = null;
+      });
+
+      for (final file in files) {
+        if (_media.length >= 12) break;
+        final media = await mediaService.uploadMediaToCloudinary(
+          file: file,
+          usage: 'user_post',
+        );
+        if (!mounted) return;
+        if (media == null || media.url.isEmpty) {
+          throw Exception('The photo did not upload');
+        }
+        if (!_media.contains(media.url)) {
+          setState(() => _media.add(media.url));
+        }
+        setState(() => _uploadDone += 1);
       }
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
+        SnackBar(
+          content: Text(
+            userFacingError(
+              error,
+              fallback: 'Could not add those photos. Please try again.',
+            ),
+          ),
+        ),
       );
     } finally {
-      if (mounted) setState(() => _uploading = false);
+      if (mounted) {
+        setState(() {
+          _uploading = false;
+          _uploadDone = 0;
+          _uploadTotal = 0;
+        });
+      }
     }
+  }
+
+  void _reorderPhotos(int oldIndex, int newIndex) {
+    setState(() {
+      final item = _media.removeAt(oldIndex);
+      _media.insert(newIndex, item);
+    });
   }
 
   Future<void> _pickOnMap() async {
@@ -212,7 +256,10 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
     if (!mounted) return false;
     setState(() => _saving = false);
     if (!response.success) {
-      setState(() => _error = response.error ?? 'Could not save the post');
+      setState(() => _error = userFacingError(
+            response.error,
+            fallback: 'Could not save the post',
+          ));
       return false;
     }
     if (existingId == null && response.data != null) {
@@ -222,6 +269,18 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
       }
     }
     return true;
+  }
+
+  Future<void> _saveDraft() async {
+    final ok = await _persist(publish: false);
+    if (!mounted || !ok) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Draft saved. Your photos stay with it. Open Drafts to continue later.',
+        ),
+      ),
+    );
   }
 
   Future<void> _openPreview() async {
@@ -251,7 +310,11 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
     }
     if (result['saved'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Draft saved')),
+        const SnackBar(
+          content: Text(
+            'Draft saved. Your photos stay with it. Open Drafts to continue later.',
+          ),
+        ),
       );
     }
   }
@@ -268,6 +331,12 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
       child: Scaffold(
       appBar: AppBar(
         title: Text(_editing ? 'Edit post' : 'New post'),
+        actions: [
+          TextButton(
+            onPressed: () => context.push('/drafts'),
+            child: const Text('Drafts'),
+          ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -323,64 +392,97 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
                     TextButton.icon(
                       onPressed: _uploading || _media.length >= 12
                           ? null
-                          : () => _addPhoto(fromCamera: false),
+                          : () => _addPhotos(fromCamera: false),
                       icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text('Phone'),
+                      label: const Text('Photos'),
                     ),
                     TextButton.icon(
                       onPressed: _uploading || _media.length >= 12
                           ? null
-                          : () => _addPhoto(fromCamera: true),
+                          : () => _addPhotos(fromCamera: true),
                       icon: const Icon(Icons.photo_camera_outlined),
                       label: const Text('Camera'),
                     ),
                     if (_uploading)
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Text(
+                          _uploadTotal > 1
+                              ? 'Uploading $_uploadDone/$_uploadTotal'
+                              : 'Uploading…',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ),
                   ],
                 ),
                 Text(
-                  '${_media.length}/12 photos',
+                  '${_media.length}/12 photos. Drag to change the order. The first photo is the cover.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
                 if (_media.isNotEmpty)
                   SizedBox(
-                    height: 110,
-                    child: ListView.separated(
+                    height: 126,
+                    child: ReorderableListView.builder(
                       scrollDirection: Axis.horizontal,
+                      buildDefaultDragHandles: false,
                       itemCount: _media.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      onReorderItem: _reorderPhotos,
                       itemBuilder: (context, index) {
                         final url = _media[index];
-                        return Stack(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                buildOptimizedImageUrl(url, width: 400),
-                                width: 110,
-                                height: 110,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Positioned(
-                              top: 4,
-                              right: 4,
-                              child: IconButton(
-                                onPressed: () =>
-                                    setState(() => _media.removeAt(index)),
-                                icon: const Icon(Icons.close, size: 18),
-                                style: IconButton.styleFrom(
-                                  backgroundColor: Colors.black54,
-                                  foregroundColor: Colors.white,
+                        return Padding(
+                          key: ValueKey(url),
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ReorderableDragStartListener(
+                            index: index,
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.network(
+                                    buildOptimizedImageUrl(url, width: 400),
+                                    width: 110,
+                                    height: 110,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
-                              ),
+                                Positioned(
+                                  left: 6,
+                                  bottom: 6,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black54,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '${index + 1}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: IconButton(
+                                    onPressed: () =>
+                                        setState(() => _media.removeAt(index)),
+                                    icon: const Icon(Icons.close, size: 18),
+                                    style: IconButton.styleFrom(
+                                      backgroundColor: Colors.black54,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         );
                       },
                     ),
@@ -397,18 +499,34 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: ElevatedButton(
-            onPressed: _saving || _loading ? null : _openPreview,
-            style: ElevatedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('Preview'),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _saving || _loading || _uploading ? null : _saveDraft,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: const Text('Save draft'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _saving || _loading || _uploading ? null : _openPreview,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Preview'),
+                ),
+              ),
+            ],
           ),
         ),
       ),

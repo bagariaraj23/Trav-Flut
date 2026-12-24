@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mapbox;
-import 'package:geolocator/geolocator.dart';
 import 'package:tripthread/models/place.dart';
 import 'package:tripthread/providers/place_provider.dart';
 import 'package:tripthread/config/app_config.dart';
 import 'package:tripthread/utils/app_permissions.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/location_service.dart';
 import 'package:tripthread/utils/map_place_label.dart';
+import 'package:tripthread/utils/user_facing_error.dart';
 import 'package:provider/provider.dart';
 
 class MapPickerModal extends StatefulWidget {
@@ -30,12 +31,13 @@ class MapPickerModal extends StatefulWidget {
 
 class _MapPickerModalState extends State<MapPickerModal> {
   mapbox.MapboxMap? _mapboxMap;
-  Position? _currentPosition;
+  final _locationService = LocationService();
   bool _loading = true;
+  bool _locating = false;
   bool _error = false;
   String _errorMessage = '';
   mapbox.Point? _selectedPoint;
-  late final mapbox.Point _initialCenter;
+  late mapbox.Point _cameraCenter;
   String? _selectedName;
   bool _isConfirmingLocation = false;
   bool _isDisposed = false;
@@ -47,7 +49,7 @@ class _MapPickerModalState extends State<MapPickerModal> {
     super.initState();
     final token = AppConfig.mapboxAccessToken;
     if (token.isEmpty) {
-      _initialCenter = mapbox.Point(coordinates: mapbox.Position(0, 20));
+      _cameraCenter = mapbox.Point(coordinates: mapbox.Position(0, 20));
       _loading = false;
       _error = true;
       _errorMessage = 'Mapbox access token is not configured.';
@@ -60,10 +62,10 @@ class _MapPickerModalState extends State<MapPickerModal> {
         coordinates: mapbox.Position(widget.initialLng!, widget.initialLat!),
       );
       _selectedName = widget.initialPlaceName;
-      _initialCenter = _selectedPoint!;
+      _cameraCenter = _selectedPoint!;
       setState(() => _loading = false);
     } else {
-      _initialCenter = mapbox.Point(coordinates: mapbox.Position(0, 20));
+      _cameraCenter = mapbox.Point(coordinates: mapbox.Position(78.9629, 20.5937));
       _getCurrentLocation();
     }
   }
@@ -84,19 +86,24 @@ class _MapPickerModalState extends State<MapPickerModal> {
   }
 
   void _onCameraChanged(mapbox.CameraChangedEventData event) {
-    if (_isDisposed) return;
+    if (_isDisposed || _locating) return;
 
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 50), () {
       _safeSetState(() {
         _selectedPoint = event.cameraState.center;
-            });
+        _selectedName = null;
+      });
     });
   }
 
-  Future<void> _getCurrentLocation() async {
+  Future<void> _applyCurrentLocation({required bool keepMapVisible}) async {
     _safeSetState(() {
-      _loading = true;
+      if (keepMapVisible) {
+        _locating = true;
+      } else {
+        _loading = true;
+      }
       _error = false;
       _errorMessage = '';
     });
@@ -109,49 +116,86 @@ class _MapPickerModalState extends State<MapPickerModal> {
         );
       }
 
-      _currentPosition =
-          await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.medium,
-              timeLimit: Duration(seconds: 5),
-            ),
-          ).timeout(
-            const Duration(seconds: 7),
-            onTimeout: () => throw Exception('GPS fetch timed out'),
-          );
+      final position = await _locationService.getCurrentLocation();
+      if (position == null) {
+        throw Exception('Could not get your location');
+      }
 
       final point = mapbox.Point(
         coordinates: mapbox.Position(
-          _currentPosition!.longitude,
-          _currentPosition!.latitude,
+          position.longitude,
+          position.latitude,
         ),
       );
 
       _safeSetState(() {
         _selectedPoint = point;
+        _cameraCenter = point;
         _loading = false;
+        _locating = false;
+        _error = false;
       });
 
-      if (_mapboxMap != null) {
-        await _mapboxMap!.flyTo(
-          mapbox.CameraOptions(center: point, zoom: 15.0),
-          mapbox.MapAnimationOptions(duration: 800),
-        );
-      }
+      await _moveMapTo(point);
+      unawaited(_labelSelectedPoint(point));
     } on AppPermissionException catch (e) {
       _safeSetState(() {
-        _error = true;
+        _error = false;
         _errorMessage = e.message;
         _loading = false;
+        _locating = false;
+        _selectedPoint ??= _cameraCenter;
       });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
+      }
     } catch (e) {
       debugPrint('[MapPickerModal] Error getting location: $e');
       _safeSetState(() {
-        _error = true;
-        _errorMessage = 'Could not get your location';
+        _error = false;
+        _errorMessage = '';
         _loading = false;
+        _locating = false;
+        _selectedPoint ??= _cameraCenter;
       });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not get your current location. Move the map to pick a place.',
+            ),
+          ),
+        );
+      }
     }
+  }
+
+  Future<void> _getCurrentLocation() =>
+      _applyCurrentLocation(keepMapVisible: false);
+
+  Future<void> _moveMapTo(mapbox.Point point) async {
+    final map = _mapboxMap;
+    if (map == null || _isDisposed) return;
+    await map.flyTo(
+      mapbox.CameraOptions(center: point, zoom: 15.0),
+      mapbox.MapAnimationOptions(duration: 800),
+    );
+  }
+
+  Future<void> _labelSelectedPoint(mapbox.Point point) async {
+    final lat = point.coordinates.lat.toDouble();
+    final lng = point.coordinates.lng.toDouble();
+    final label = await labelForPin(lat, lng);
+    if (_isDisposed || !mounted) return;
+    if (_selectedPoint?.coordinates.lat != point.coordinates.lat ||
+        _selectedPoint?.coordinates.lng != point.coordinates.lng) {
+      return;
+    }
+    _safeSetState(() {
+      _selectedName = label.title;
+    });
   }
 
   void _confirmLocation() async {
@@ -228,9 +272,16 @@ class _MapPickerModalState extends State<MapPickerModal> {
       debugPrint('[MapPickerModal] Error: $e');
       _safeSetState(() => _isConfirmingLocation = false);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              userFacingError(
+                e,
+                fallback: 'Could not save that location. Please try again.',
+              ),
+            ),
+          ),
+        );
       }
     }
   }
@@ -286,13 +337,18 @@ class _MapPickerModalState extends State<MapPickerModal> {
                     key: const ValueKey('mapbox-modal'),
                     styleUri: 'mapbox://styles/mapbox/streets-v12',
                     viewport: mapbox.CameraViewportState(
-                      center: _initialCenter,
+                      center: _cameraCenter,
                       zoom: 15.0,
                     ),
                     onMapCreated: (controller) {
                       if (_isDisposed) return;
                       _mapboxMap = controller;
                       debugPrint('[MapPickerModal] Map created');
+                      final target = _selectedPoint ?? _cameraCenter;
+                      controller.flyTo(
+                        mapbox.CameraOptions(center: target, zoom: 15.0),
+                        mapbox.MapAnimationOptions(duration: 1),
+                      );
                       controller.addInteraction(
                         mapbox.TapInteraction.onMap((context) {
                           _safeSetState(() {
@@ -382,75 +438,18 @@ class _MapPickerModalState extends State<MapPickerModal> {
                 child: FloatingActionButton(
                   heroTag: 'gps-modal',
                   mini: true,
-                  onPressed: () async {
-                    // Capture messenger before async operation to satisfy analyzer
-                    final messenger = ScaffoldMessenger.of(context);
-                    _safeSetState(() => _loading = true);
-                    try {
-                      final access = await AppPermissions.ensure(
-                        AppPermissionKind.location,
-                      );
-                      if (access != AppPermissionOutcome.granted) {
-                        throw AppPermissionException(
-                          AppPermissions.deniedMessage(
-                            AppPermissionKind.location,
-                          ),
-                        );
-                      }
-                      final position = await Geolocator.getCurrentPosition(
-                        locationSettings: const LocationSettings(
-                        accuracy: LocationAccuracy.medium,
-                        timeLimit: Duration(seconds: 15),
-                      ),
-                      );
-
-                      final point = mapbox.Point(
-                        coordinates: mapbox.Position(
-                          position.longitude,
-                          position.latitude,
-                        ),
-                      );
-
-                      _safeSetState(() {
-                        _selectedPoint = point;
-                        _loading = false;
-                      });
-
-                      if (_mapboxMap != null && !_isDisposed) {
-                        await _mapboxMap!.flyTo(
-                          mapbox.CameraOptions(center: point, zoom: 15.0),
-                          mapbox.MapAnimationOptions(duration: 800),
-                        );
-                      }
-                    } on TimeoutException {
-                      _safeSetState(() => _loading = false);
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('GPS timeout. Please try again.'),
-                        ),
-                      );
-                    } on LocationServiceDisabledException {
-                      _safeSetState(() => _loading = false);
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Please enable location services'),
-                        ),
-                      );
-                    } on AppPermissionException catch (e) {
-                      _safeSetState(() => _loading = false);
-                      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-                    } catch (e) {
-                      _safeSetState(() => _loading = false);
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Could not get location'),
-                        ),
-                      );
-                    }
-                  },
+                  onPressed: _locating
+                      ? null
+                      : () => _applyCurrentLocation(keepMapVisible: true),
                   backgroundColor: scheme.surface,
                   foregroundColor: AppTheme.accent,
-                  child: const Icon(Icons.my_location),
+                  child: _locating
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location),
                 ),
               ),
 
@@ -480,6 +479,14 @@ class _MapPickerModalState extends State<MapPickerModal> {
                           ),
                         ),
                         const SizedBox(height: 4),
+                        if ((_selectedName ?? '').trim().isNotEmpty)
+                          Text(
+                            _selectedName!,
+                            style: TextStyle(
+                              color: scheme.onSurface,
+                              fontSize: 14,
+                            ),
+                          ),
                         Text(
                           '${_selectedPoint!.coordinates.lat.toStringAsFixed(5)}, ${_selectedPoint!.coordinates.lng.toStringAsFixed(5)}',
                           style: TextStyle(

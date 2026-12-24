@@ -87,6 +87,16 @@ export class UserPostService {
     return toHomeFeedItem(post, liked[post.id] || false);
   }
 
+  static async listDrafts(userId: string) {
+    const posts = await prisma.userPost.findMany({
+      where: { userId, isPublished: false },
+      include: { user: { select: userSelect } },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      take: 50,
+    });
+    return posts.map((post) => toHomeFeedItem(post, false));
+  }
+
   /** Owner can load an unpublished draft for edit/preview. */
   static async getOwn(postId: string, userId: string) {
     const post = await prisma.userPost.findUnique({

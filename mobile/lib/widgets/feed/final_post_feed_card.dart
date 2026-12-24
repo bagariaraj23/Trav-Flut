@@ -11,6 +11,7 @@ import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/feed_card_format.dart';
 import 'package:tripthread/utils/map_place_label.dart';
 import 'package:tripthread/widgets/engagement/engagement_action_bar.dart';
+import 'package:tripthread/widgets/feed/feed_photo.dart';
 import 'package:tripthread/widgets/sheets/comment_bottom_sheet.dart';
 import 'package:tripthread/widgets/sheets/share_bottom_sheet.dart';
 
@@ -374,11 +375,11 @@ class _PostcardBodyState extends State<_PostcardBody> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              height: 220,
-              width: double.infinity,
-              child: media.isEmpty
-                  ? Container(
+            child: media.isEmpty
+                ? SizedBox(
+                    height: 220,
+                    width: double.infinity,
+                    child: Container(
                       color: _mutedSurface(context),
                       alignment: Alignment.center,
                       child: Icon(
@@ -386,83 +387,68 @@ class _PostcardBodyState extends State<_PostcardBody> {
                         color: _mutedText(context),
                         size: 40,
                       ),
-                    )
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        PageView.builder(
-                          itemCount: media.length,
-                          onPageChanged: (i) =>
-                              setState(() => _photoIndex = i),
-                          itemBuilder: (context, index) {
-                            return Image.network(
-                              buildOptimizedImageUrl(media[index], width: 1200),
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: _mutedSurface(context),
-                                alignment: Alignment.center,
-                                child: const Icon(Icons.broken_image_outlined),
-                              ),
-                            );
-                          },
-                        ),
-                        if (stamp != null && stamp.toString().trim().isNotEmpty)
-                          Positioned(
-                            top: 12,
-                            right: 12,
-                            child: Transform.rotate(
-                              angle: 0.1,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _chipFill(context),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: _mutedText(context)
-                                        .withValues(alpha: 0.35),
-                                  ),
-                                ),
-                                child: Text(
-                                  stamp.toString(),
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: _chipInk(context),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        if (media.length > 1)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 10,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(
-                                media.length.clamp(0, 8),
-                                (i) => Container(
-                                  width: 6,
-                                  height: 6,
-                                  margin:
-                                      const EdgeInsets.symmetric(horizontal: 2),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: i == _photoIndex
-                                        ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.45),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
                     ),
-            ),
+                  )
+                : FeedPhotoPager(
+                    media: media,
+                    onPageChanged: (i) => setState(() => _photoIndex = i),
+                    overlays: [
+                      if (stamp != null && stamp.toString().trim().isNotEmpty)
+                        Positioned(
+                          top: 12,
+                          right: 12,
+                          child: Transform.rotate(
+                            angle: 0.1,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _chipFill(context),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: _mutedText(context)
+                                      .withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Text(
+                                stamp.toString(),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: _chipInk(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (media.length > 1)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 10,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(
+                              media.length.clamp(0, 8),
+                              (i) => Container(
+                                width: 6,
+                                height: 6,
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 2),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: i == _photoIndex
+                                      ? Colors.white
+                                      : Colors.white.withValues(alpha: 0.45),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
           ),
         ),
         Padding(

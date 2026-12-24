@@ -615,7 +615,9 @@ class _TripThreadScreenState extends State<TripThreadScreen>
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(tripProvider.error ?? 'Failed to add location'),
+                  content: Text(
+                    tripProvider.error ?? 'Could not add that location. Please try again.',
+                  ),
                 ),
               );
             }
