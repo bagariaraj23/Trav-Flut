@@ -344,9 +344,11 @@ class Validators {
 
     // Check file extension. iOS gallery photos are often HEIC/HEIF and
     // videos are often MOV/M4V; those are converted or uploaded as-is.
-    final extension = filename.split('.').last.toLowerCase();
+    // Browser blob picks can arrive without an extension, so those are
+    // accepted here and identified later from the file bytes.
+    final extension = mediaFileExtension(filename);
 
-    if (!allowedMediaExtensions.contains(extension)) {
+    if (extension.isNotEmpty && !allowedMediaExtensions.contains(extension)) {
       return 'File type not supported';
     }
 
