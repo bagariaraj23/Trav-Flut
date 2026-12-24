@@ -15,6 +15,7 @@ analyzer:
     # cannot resolve those libraries; flutter build web still compiles this file.
     - lib/widgets/media/app_video_web.dart
     - lib/widgets/google_web_sign_in_button_web.dart
+    - lib/utils/heic_jpeg_converter_web.dart
     - build/**
     - android/**
     - ios/**

@@ -61,6 +61,44 @@ bool looksLikeHeic({required String filename, List<int>? headerBytes}) {
   return isHeicLikeName(filename) || isHeicLikeHeader(headerBytes);
 }
 
+bool isBrowserBlobPath(String path) => path.startsWith('blob:');
+
+String mimeTypeForFilename(String filename, {String? fallbackMimeType}) {
+  if (fallbackMimeType != null &&
+      (fallbackMimeType.startsWith('image/') ||
+          fallbackMimeType.startsWith('video/'))) {
+    if (fallbackMimeType == 'image/jpg') return 'image/jpeg';
+    if (fallbackMimeType == 'video/mov') return 'video/quicktime';
+    return fallbackMimeType;
+  }
+
+  switch (mediaFileExtension(filename)) {
+    case 'png':
+      return 'image/png';
+    case 'gif':
+      return 'image/gif';
+    case 'webp':
+      return 'image/webp';
+    case 'heic':
+      return 'image/heic';
+    case 'heif':
+      return 'image/heif';
+    case 'mov':
+      return 'video/quicktime';
+    case 'avi':
+      return 'video/x-msvideo';
+    case 'm4v':
+      return 'video/x-m4v';
+    case 'mp4':
+      return 'video/mp4';
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    default:
+      return fallbackMimeType ?? 'application/octet-stream';
+  }
+}
+
 String jpegFilenameFor(String filename) {
   final trimmed = filename.trim();
   final dot = trimmed.lastIndexOf('.');

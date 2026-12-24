@@ -5,19 +5,18 @@ import 'package:mime/mime.dart';
 import 'package:tripthread/models/trip.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/app_permissions.dart';
+import 'package:tripthread/utils/heic_jpeg_converter.dart';
 import 'package:tripthread/utils/local_file_header.dart';
 import 'package:tripthread/utils/media_formats.dart';
 import 'package:tripthread/utils/multipart_xfile.dart';
 import 'package:tripthread/utils/validators.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 class MediaService {
   final ImagePicker _imagePicker = ImagePicker();
   final ApiService _apiService;
   final Dio _uploadClient;
   Future<void> _uploadQueue = Future.value();
-  static const _mediaChannel = MethodChannel('com.tripthrd.media');
 
   MediaService(this._apiService, {Dio? uploadClient})
       : _uploadClient = uploadClient ?? Dio();
@@ -44,10 +43,42 @@ class MediaService {
     return false;
   }
 
+  Future<List<int>?> _headerBytes(XFile file) async {
+    if (!kIsWeb) {
+      return readLocalFileHeader(file.path);
+    }
+    try {
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) return null;
+      return bytes.length > 32 ? bytes.sublist(0, 32) : bytes;
+    } catch (e) {
+      debugPrint('[MediaService] Could not read file header: $e');
+      return null;
+    }
+  }
+
+  XFile pendingMediaFile(String url, String? filename) {
+    final resolvedName = filename?.trim() ?? '';
+    final mimeType = resolvedName.isEmpty
+        ? null
+        : mimeTypeForFilename(resolvedName);
+    return XFile(
+      url,
+      name: resolvedName,
+      mimeType: mimeType == 'application/octet-stream' ? null : mimeType,
+    );
+  }
+
+  Future<MediaType> detectMediaType(XFile file) async {
+    return getMediaType(file, headerBytes: await _headerBytes(file));
+  }
+
   Future<XFile> _preparePickedFile(XFile file) async {
     final normalized = await _convertHeicIfNeeded(file);
     final validation = Validators.validateFile(
-      getFileName(normalized),
+      getFileName(normalized).isNotEmpty
+          ? getFileName(normalized)
+          : 'upload.jpg',
       await normalized.length(),
     );
     if (validation != null) {
@@ -57,34 +88,22 @@ class MediaService {
   }
 
   Future<XFile> _convertHeicIfNeeded(XFile file) async {
-    if (kIsWeb) return file;
-
-    final header = readLocalFileHeader(file.path);
-    if (!looksLikeHeic(filename: getFileName(file), headerBytes: header) &&
-        !looksLikeHeic(filename: file.path, headerBytes: header)) {
-      return file;
-    }
-
-    if (defaultTargetPlatform != TargetPlatform.iOS) {
+    final header = await _headerBytes(file);
+    final filename = getFileName(file);
+    final mimeType = file.mimeType ?? '';
+    final isHeic = looksLikeHeic(filename: filename, headerBytes: header) ||
+        mimeType == 'image/heic' ||
+        mimeType == 'image/heif';
+    if (!isHeic) {
       return file;
     }
 
     try {
-      final convertedPath = await _mediaChannel.invokeMethod<String>(
-        'convertHeicToJpeg',
-        {
-          'path': file.path,
-          'quality': 0.85,
-        },
-      );
-      if (convertedPath == null || convertedPath.isEmpty) {
+      final converted = await convertHeicFileToJpeg(file);
+      if (converted == null) {
         return file;
       }
-      return XFile(
-        convertedPath,
-        mimeType: 'image/jpeg',
-        name: jpegFilenameFor(getFileName(file)),
-      );
+      return converted;
     } catch (e) {
       debugPrint('[MediaService] HEIC conversion failed, uploading original: $e');
       return file;
@@ -245,9 +264,14 @@ class MediaService {
       debugPrint(
           '[MediaService] Starting Cloudinary upload for file: ${prepared.path}');
 
-      final filename = sanitizeUploadFilename(getFileName(prepared));
-      final mediaType = getMediaType(prepared);
-      final contentType = _inferMimeType(prepared, mediaType);
+      final header = await _headerBytes(prepared);
+      final mediaType = getMediaType(prepared, headerBytes: header);
+      final contentType = _inferMimeType(
+        prepared,
+        mediaType,
+        headerBytes: header,
+      );
+      final filename = _uploadFilename(prepared, contentType);
 
       onProgress?.call(0.0);
 
@@ -431,12 +455,23 @@ class MediaService {
   }
 
   /// Get media type from file
-  MediaType getMediaType(XFile file) {
+  MediaType getMediaType(XFile file, {List<int>? headerBytes}) {
     final name = getFileName(file);
+    final mimeType = file.mimeType;
+    if (mimeType != null) {
+      if (mimeType.startsWith('image/')) {
+        return MediaType.image;
+      }
+      if (mimeType.startsWith('video/')) {
+        return MediaType.video;
+      }
+    }
+
     try {
       final detectedMime = lookupMimeType(
         name,
-        headerBytes: kIsWeb ? null : readLocalFileHeader(file.path),
+        headerBytes: headerBytes ??
+            (kIsWeb ? null : readLocalFileHeader(file.path)),
       );
       if (detectedMime != null) {
         if (detectedMime.startsWith('image/')) {
@@ -451,11 +486,11 @@ class MediaService {
           '[MediaService] MIME detection failed, falling back to extension: $e');
     }
 
-    if (!kIsWeb &&
-        looksLikeHeic(
-          filename: name,
-          headerBytes: readLocalFileHeader(file.path),
-        )) {
+    if (looksLikeHeic(
+      filename: name,
+      headerBytes: headerBytes ??
+          (kIsWeb ? null : readLocalFileHeader(file.path)),
+    )) {
       return MediaType.image;
     }
 
@@ -478,12 +513,60 @@ class MediaService {
   /// Get file name
   String getFileName(XFile file) {
     if (file.name.isNotEmpty) return file.name;
+    if (isBrowserBlobPath(file.path)) return '';
     final parts = file.path.split(RegExp(r'[/\\]'));
     return parts.isEmpty ? file.path : parts.last;
   }
 
-  String _inferMimeType(XFile file, MediaType mediaType) {
-    final header = kIsWeb ? null : readLocalFileHeader(file.path);
+  String _uploadFilename(XFile file, String contentType) {
+    final current = getFileName(file);
+    final extension = switch (contentType) {
+      'image/png' => 'png',
+      'image/gif' => 'gif',
+      'image/webp' => 'webp',
+      'image/heic' => 'heic',
+      'image/heif' => 'heif',
+      'video/quicktime' => 'mov',
+      'video/x-msvideo' => 'avi',
+      'video/x-m4v' => 'm4v',
+      'video/mp4' => 'mp4',
+      _ => contentType.startsWith('video/') ? 'mp4' : 'jpg',
+    };
+    final currentExtension = mediaFileExtension(current);
+    if (currentExtension.isNotEmpty &&
+        _filenameMatchesContentType(currentExtension, contentType)) {
+      return sanitizeUploadFilename(current);
+    }
+
+    final base = currentExtension.isEmpty
+        ? (current.isEmpty ? 'upload' : current)
+        : current.substring(0, current.lastIndexOf('.'));
+    return sanitizeUploadFilename('$base.$extension');
+  }
+
+  bool _filenameMatchesContentType(String extension, String contentType) {
+    return switch (contentType) {
+      'image/jpeg' || 'image/jpg' => extension == 'jpg' || extension == 'jpeg',
+      'image/png' => extension == 'png',
+      'image/gif' => extension == 'gif',
+      'image/webp' => extension == 'webp',
+      'image/heic' => extension == 'heic',
+      'image/heif' => extension == 'heif',
+      'video/quicktime' || 'video/mov' => extension == 'mov',
+      'video/x-msvideo' || 'video/avi' => extension == 'avi',
+      'video/x-m4v' => extension == 'm4v',
+      'video/mp4' => extension == 'mp4',
+      _ => true,
+    };
+  }
+
+  String _inferMimeType(
+    XFile file,
+    MediaType mediaType, {
+    List<int>? headerBytes,
+  }) {
+    final header = headerBytes ??
+        (kIsWeb ? null : readLocalFileHeader(file.path));
     if (header != null) {
       final sniffed = lookupMimeType(getFileName(file), headerBytes: header);
       if (sniffed != null &&
@@ -497,36 +580,17 @@ class MediaService {
       }
     }
 
-    final extension = mediaFileExtension(getFileName(file));
+    final declaredMime = file.mimeType;
+    final usableDeclaredMime = declaredMime != null &&
+            (declaredMime.startsWith('image/') ||
+                declaredMime.startsWith('video/'))
+        ? declaredMime
+        : null;
 
-    if (mediaType == MediaType.image) {
-      switch (extension) {
-        case 'png':
-          return 'image/png';
-        case 'gif':
-          return 'image/gif';
-        case 'webp':
-          return 'image/webp';
-        case 'heic':
-          return 'image/heic';
-        case 'heif':
-          return 'image/heif';
-        default:
-          return 'image/jpeg';
-      }
-    } else if (mediaType == MediaType.video) {
-      switch (extension) {
-        case 'mov':
-          return 'video/quicktime';
-        case 'avi':
-          return 'video/x-msvideo';
-        case 'm4v':
-          return 'video/x-m4v';
-        default:
-          return 'video/mp4';
-      }
-    }
-
-    throw Exception('Unsupported media type');
+    return mimeTypeForFilename(
+      getFileName(file),
+      fallbackMimeType: usableDeclaredMime ??
+          (mediaType == MediaType.video ? 'video/mp4' : 'image/jpeg'),
+    );
   }
 }
