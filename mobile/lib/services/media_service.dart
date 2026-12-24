@@ -1,21 +1,23 @@
 import 'dart:async';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:tripthread/models/trip.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/app_permissions.dart';
 import 'package:tripthread/utils/local_file_header.dart';
+import 'package:tripthread/utils/media_formats.dart';
 import 'package:tripthread/utils/multipart_xfile.dart';
 import 'package:tripthread/utils/validators.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 class MediaService {
   final ImagePicker _imagePicker = ImagePicker();
   final ApiService _apiService;
   final Dio _uploadClient;
   Future<void> _uploadQueue = Future.value();
+  static const _mediaChannel = MethodChannel('com.tripthrd.media');
 
   MediaService(this._apiService, {Dio? uploadClient})
       : _uploadClient = uploadClient ?? Dio();
@@ -42,6 +44,53 @@ class MediaService {
     return false;
   }
 
+  Future<XFile> _preparePickedFile(XFile file) async {
+    final normalized = await _convertHeicIfNeeded(file);
+    final validation = Validators.validateFile(
+      getFileName(normalized),
+      await normalized.length(),
+    );
+    if (validation != null) {
+      throw Exception(validation);
+    }
+    return normalized;
+  }
+
+  Future<XFile> _convertHeicIfNeeded(XFile file) async {
+    if (kIsWeb) return file;
+
+    final header = readLocalFileHeader(file.path);
+    if (!looksLikeHeic(filename: getFileName(file), headerBytes: header) &&
+        !looksLikeHeic(filename: file.path, headerBytes: header)) {
+      return file;
+    }
+
+    if (defaultTargetPlatform != TargetPlatform.iOS) {
+      return file;
+    }
+
+    try {
+      final convertedPath = await _mediaChannel.invokeMethod<String>(
+        'convertHeicToJpeg',
+        {
+          'path': file.path,
+          'quality': 0.85,
+        },
+      );
+      if (convertedPath == null || convertedPath.isEmpty) {
+        return file;
+      }
+      return XFile(
+        convertedPath,
+        mimeType: 'image/jpeg',
+        name: jpegFilenameFor(getFileName(file)),
+      );
+    } catch (e) {
+      debugPrint('[MediaService] HEIC conversion failed, uploading original: $e');
+      return file;
+    }
+  }
+
   /// Pick an image from camera or gallery
   Future<XFile?> pickImage({bool fromCamera = false}) async {
     try {
@@ -57,16 +106,7 @@ class MediaService {
       );
 
       if (pickedFile != null) {
-        final validation = Validators.validateFile(
-          pickedFile.name,
-          await pickedFile.length(),
-        );
-
-        if (validation != null) {
-          throw Exception(validation);
-        }
-
-        return pickedFile;
+        return await _preparePickedFile(pickedFile);
       }
       return null;
     } catch (e) {
@@ -84,16 +124,7 @@ class MediaService {
       );
 
       if (pickedFile != null) {
-        final validation = Validators.validateFile(
-          pickedFile.name,
-          await pickedFile.length(),
-        );
-
-        if (validation != null) {
-          throw Exception(validation);
-        }
-
-        return pickedFile;
+        return await _preparePickedFile(pickedFile);
       }
       return null;
     } catch (e) {
@@ -118,16 +149,7 @@ class MediaService {
       );
 
       if (pickedFile != null) {
-        final validation = Validators.validateFile(
-          pickedFile.name,
-          await pickedFile.length(),
-        );
-
-        if (validation != null) {
-          throw Exception(validation);
-        }
-
-        return pickedFile;
+        return await _preparePickedFile(pickedFile);
       }
       return null;
     } catch (e) {
@@ -143,45 +165,27 @@ class MediaService {
       ])) {
         return [];
       }
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        type: FileType.custom,
-        allowedExtensions: const [
-          'jpg',
-          'jpeg',
-          'png',
-          'gif',
-          'mp4',
-          'mov',
-          'avi'
-        ],
+
+      const maxSelection = 10;
+      final pickedFiles = await _imagePicker.pickMultipleMedia(
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1080,
+        limit: maxSelection,
       );
 
-      if (result == null || result.files.isEmpty) {
+      if (pickedFiles.isEmpty) {
         return [];
       }
 
-      const maxSelection = 10;
-      if (result.files.length > maxSelection) {
+      if (pickedFiles.length > maxSelection) {
         throw Exception('You can select at most $maxSelection files at once.');
       }
 
       final files = <XFile>[];
-
-      for (final file in result.files) {
-        final pickedFile = file.xFile;
-        final validation = Validators.validateFile(
-          file.name,
-          file.size,
-        );
-
-        if (validation != null) {
-          throw Exception(validation);
-        }
-
-        files.add(pickedFile);
+      for (final pickedFile in pickedFiles) {
+        files.add(await _preparePickedFile(pickedFile));
       }
-
       return files;
     } catch (e) {
       rethrow;
@@ -237,12 +241,13 @@ class MediaService {
   }) async {
     String? uploadedPublicId;
     try {
+      final prepared = await _convertHeicIfNeeded(file);
       debugPrint(
-          '[MediaService] Starting Cloudinary upload for file: ${file.path}');
+          '[MediaService] Starting Cloudinary upload for file: ${prepared.path}');
 
-      final filename = getFileName(file);
-      final mediaType = getMediaType(file);
-      final contentType = _inferMimeType(file, mediaType);
+      final filename = sanitizeUploadFilename(getFileName(prepared));
+      final mediaType = getMediaType(prepared);
+      final contentType = _inferMimeType(prepared, mediaType);
 
       onProgress?.call(0.0);
 
@@ -266,9 +271,10 @@ class MediaService {
       // 2. Upload file directly to Cloudinary
       debugPrint('[MediaService] Uploading to Cloudinary...');
       final cloudinaryData = await _uploadToCloudinary(
-        file: file,
+        file: prepared,
         uploadParams: uploadParams,
         contentType: contentType,
+        filename: filename,
         onProgress: (progress) {
           onProgress?.call(progress.clamp(0.0, 0.99));
         },
@@ -299,7 +305,7 @@ class MediaService {
             contentType.split('/').last,
         resourceType: (cloudinaryData['resource_type'] as String?) ??
             (mediaType == MediaType.image ? 'image' : 'video'),
-        bytes: (cloudinaryData['bytes'] as int?) ?? await file.length(),
+        bytes: (cloudinaryData['bytes'] as int?) ?? await prepared.length(),
         originalFilename: filename,
         width: (cloudinaryData['width'] as num?)?.toInt(),
         height: (cloudinaryData['height'] as num?)?.toInt(),
@@ -335,6 +341,7 @@ class MediaService {
     required XFile file,
     required Map<String, dynamic> uploadParams,
     required String contentType,
+    required String filename,
     void Function(double progress)? onProgress,
   }) async {
     try {
@@ -355,7 +362,7 @@ class MediaService {
           'format': 'jpg',
           'resource_type': 'image',
           'bytes': await file.length(),
-          'original_filename': getFileName(file),
+          'original_filename': filename,
         };
       }
 
@@ -370,7 +377,7 @@ class MediaService {
           final formData = FormData.fromMap({
             'file': await multipartFromXFile(
               file,
-              filename: getFileName(file),
+              filename: filename,
               contentType: contentType,
             ),
             'api_key': uploadParams['apiKey'],
@@ -429,7 +436,7 @@ class MediaService {
     try {
       final detectedMime = lookupMimeType(
         name,
-        headerBytes: readLocalFileHeader(file.path),
+        headerBytes: kIsWeb ? null : readLocalFileHeader(file.path),
       );
       if (detectedMime != null) {
         if (detectedMime.startsWith('image/')) {
@@ -444,11 +451,19 @@ class MediaService {
           '[MediaService] MIME detection failed, falling back to extension: $e');
     }
 
-    final extension = name.split('.').last.toLowerCase();
-
-    if (['jpg', 'jpeg', 'png', 'gif'].contains(extension)) {
+    if (!kIsWeb &&
+        looksLikeHeic(
+          filename: name,
+          headerBytes: readLocalFileHeader(file.path),
+        )) {
       return MediaType.image;
-    } else if (['mp4', 'mov', 'avi'].contains(extension)) {
+    }
+
+    final extension = mediaFileExtension(name);
+
+    if (imageMediaExtensions.contains(extension)) {
+      return MediaType.image;
+    } else if (videoMediaExtensions.contains(extension)) {
       return MediaType.video;
     } else {
       throw Exception('Unsupported file type');
@@ -468,7 +483,21 @@ class MediaService {
   }
 
   String _inferMimeType(XFile file, MediaType mediaType) {
-    final extension = getFileName(file).split('.').last.toLowerCase();
+    final header = kIsWeb ? null : readLocalFileHeader(file.path);
+    if (header != null) {
+      final sniffed = lookupMimeType(getFileName(file), headerBytes: header);
+      if (sniffed != null &&
+          (sniffed.startsWith('image/') || sniffed.startsWith('video/'))) {
+        if (sniffed == 'image/jpg') return 'image/jpeg';
+        if (sniffed == 'video/mov') return 'video/quicktime';
+        return sniffed;
+      }
+      if (looksLikeHeic(filename: getFileName(file), headerBytes: header)) {
+        return 'image/heic';
+      }
+    }
+
+    final extension = mediaFileExtension(getFileName(file));
 
     if (mediaType == MediaType.image) {
       switch (extension) {
@@ -478,6 +507,10 @@ class MediaService {
           return 'image/gif';
         case 'webp':
           return 'image/webp';
+        case 'heic':
+          return 'image/heic';
+        case 'heif':
+          return 'image/heif';
         default:
           return 'image/jpeg';
       }

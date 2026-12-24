@@ -570,7 +570,7 @@ export const fileUploadSchema = z.object({
   contentType: z
     .string()
     .regex(
-      /^(image|video)\/(jpeg|jpg|png|gif|mp4|mov|avi)$/,
+      /^(image\/(jpeg|jpg|png|gif|webp|heic|heif)|video\/(mp4|mov|quicktime|m4v|x-m4v|avi|x-msvideo))$/,
       "Unsupported file type"
     ),
   size: z

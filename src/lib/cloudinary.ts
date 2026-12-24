@@ -5,6 +5,7 @@ import { AppError, ValidationError } from "./errors";
 import { validateFileUpload } from "./security";
 import { prisma } from "./prisma";
 import { retry } from "./retry";
+import { detectMediaMimeType, mediaMimesMatch } from "./mediaMime";
 
 const requiredEnvVars = [
   "CLOUDINARY_CLOUD_NAME",
@@ -35,61 +36,31 @@ const CLOUDINARY_UPLOAD_FOLDER =
   process.env.CLOUDINARY_UPLOAD_FOLDER || "tripthread_uploads";
 
 const ALLOWED_FORMATS_BY_RESOURCE_TYPE: Record<string, string[]> = {
-  image: ["jpeg", "jpg", "png", "gif"],
-  video: ["mp4", "mov", "avi"],
+  image: ["jpeg", "jpg", "png", "gif", "webp", "heic", "heif"],
+  video: ["mp4", "mov", "m4v", "avi"],
   raw: ["mp3", "wav", "m4a", "ogg", "aac"],
-  auto: ["jpg", "jpeg", "png", "gif", "mp4", "mov", "avi", "mp3", "wav", "m4a"],
+  auto: [
+    "jpg",
+    "jpeg",
+    "png",
+    "gif",
+    "webp",
+    "heic",
+    "heif",
+    "mp4",
+    "mov",
+    "m4v",
+    "avi",
+    "mp3",
+    "wav",
+    "m4a",
+  ],
 };
 
 const USER_STORAGE_QUOTA_BYTES =
   Number(
     process.env.MEDIA_TOTAL_STORAGE_LIMIT_BYTES ?? 5 * 1024 * 1024 * 1024
   ) || 0;
-
-function detectMimeType(buffer: Buffer): string | null {
-  if (buffer.length >= 3) {
-    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-      return "image/jpeg";
-    }
-  }
-
-  if (buffer.length >= 8) {
-    const pngHeader = Buffer.from([
-      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-    ]);
-    if (buffer.subarray(0, 8).equals(pngHeader)) {
-      return "image/png";
-    }
-  }
-
-  if (buffer.length >= 6) {
-    const signature = buffer.subarray(0, 6).toString("ascii");
-    if (signature == "GIF87a" || signature == "GIF89a") {
-      return "image/gif";
-    }
-  }
-
-  if (buffer.length >= 12) {
-    const brand = buffer.subarray(4, 8).toString("ascii");
-    if (brand === "ftyp") {
-      const majorBrand = buffer.subarray(8, 12).toString("ascii");
-      if (["qt  ", "M4V "].includes(majorBrand)) {
-        return "video/mov";
-      }
-      return "video/mp4";
-    }
-  }
-
-  if (buffer.length >= 12) {
-    const riff = buffer.subarray(0, 4).toString("ascii");
-    const avi = buffer.subarray(8, 12).toString("ascii");
-    if (riff === "RIFF" && avi === "AVI ") {
-      return "video/avi";
-    }
-  }
-
-  return null;
-}
 
 export type MediaUploadUsage =
   | "trip_cover"
@@ -286,9 +257,13 @@ export class CloudinaryService {
       jpeg: "image/jpeg",
       png: "image/png",
       gif: "image/gif",
+      webp: "image/webp",
+      heic: "image/heic",
+      heif: "image/heic",
       mp4: "video/mp4",
       mov: "video/quicktime",
-      avi: "video/avi",
+      m4v: "video/mp4",
+      avi: "video/x-msvideo",
     };
 
     const expectedMime = mimeOverrides[formatForCheck] ?? mimeType.toLowerCase();
@@ -326,9 +301,9 @@ export class CloudinaryService {
 
       if (response.ok) {
         const buffer = Buffer.from(await response.arrayBuffer());
-        const detected = detectMimeType(buffer);
+        const detected = detectMediaMimeType(buffer);
         if (detected) {
-          if (detected.toLowerCase() !== expectedMime) {
+          if (!mediaMimesMatch(expectedMime, detected)) {
             throw new ValidationError(
               `File content mismatch. Expected ${expectedMime} but received ${detected}.`
             );

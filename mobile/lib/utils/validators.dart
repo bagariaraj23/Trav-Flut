@@ -1,3 +1,5 @@
+import 'package:tripthread/utils/media_formats.dart';
+
 class Validators {
   /// Strip invisible/control chars from email (paste, keyboard suggestions).
   /// Use before sending email to API so server sees the same canonical value.
@@ -340,19 +342,11 @@ class Validators {
       return 'File is required';
     }
 
-    // Check file extension
-    final allowedExtensions = [
-      'jpg',
-      'jpeg',
-      'png',
-      'gif',
-      'mp4',
-      'mov',
-      'avi',
-    ];
+    // Check file extension. iOS gallery photos are often HEIC/HEIF and
+    // videos are often MOV/M4V; those are converted or uploaded as-is.
     final extension = filename.split('.').last.toLowerCase();
 
-    if (!allowedExtensions.contains(extension)) {
+    if (!allowedMediaExtensions.contains(extension)) {
       return 'File type not supported';
     }
 
