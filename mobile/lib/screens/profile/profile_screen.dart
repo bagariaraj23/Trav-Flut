@@ -883,7 +883,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall),
+          Row(
+            children: [
+              Expanded(
+                child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+              ),
+              if (isOwnProfile)
+                TextButton(
+                  onPressed: () => context.push('/drafts'),
+                  child: const Text('Drafts'),
+                ),
+            ],
+          ),
           const SizedBox(height: 16),
           if (_profilePosts.isEmpty)
             AppFeedback.empty(

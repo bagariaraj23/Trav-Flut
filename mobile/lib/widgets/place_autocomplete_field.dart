@@ -89,7 +89,10 @@ class _PlaceAutocompleteFieldState extends State<PlaceAutocompleteField> {
                 if (placeProvider.searchError != null) {
                   return Padding(
                     padding: const EdgeInsets.all(16.0),
-                    child: Text(placeProvider.searchError!),
+                    child: Text(
+                      placeProvider.searchError ??
+                          'Could not search places. Check your connection and try again.',
+                    ),
                   );
                 }
 

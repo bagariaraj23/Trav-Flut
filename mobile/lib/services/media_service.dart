@@ -176,6 +176,34 @@ class MediaService {
     }
   }
 
+  Future<List<XFile>> pickMultipleImages({int limit = 12}) async {
+    try {
+      if (!await _allow(AppPermissionKind.photos)) {
+        return [];
+      }
+
+      final capped = limit.clamp(1, 12);
+      final pickedFiles = await _imagePicker.pickMultiImage(
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        limit: capped,
+      );
+
+      if (pickedFiles.isEmpty) {
+        return [];
+      }
+
+      final files = <XFile>[];
+      for (final pickedFile in pickedFiles.take(capped)) {
+        files.add(await _preparePickedFile(pickedFile));
+      }
+      return files;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<List<XFile>> pickMultipleMedia() async {
     try {
       if (!await _allowAny([

@@ -38,6 +38,7 @@ import 'package:tripthread/screens/auth/reset_password_success_screen.dart';
 import 'package:tripthread/screens/auth/complete_profile_screen.dart';
 import 'package:tripthread/screens/home/home_screen.dart';
 import 'package:tripthread/screens/post/compose_post_screen.dart';
+import 'package:tripthread/screens/post/drafts_screen.dart';
 import 'package:tripthread/screens/profile/profile_screen.dart';
 import 'package:tripthread/screens/profile/edit_profile_screen.dart';
 import 'package:tripthread/screens/profile/followers_following_screen.dart';
@@ -761,6 +762,10 @@ class _TripThreadAppRouterState extends State<TripThreadAppRouter> {
           GoRoute(
             path: '/compose',
             builder: (context, state) => const ComposePostScreen(),
+          ),
+          GoRoute(
+            path: '/drafts',
+            builder: (context, state) => const DraftsScreen(),
           ),
           GoRoute(
             path: '/compose/:postId',

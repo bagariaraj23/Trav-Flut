@@ -14,6 +14,7 @@ import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/widgets/feed/final_post_template_picker.dart';
 import 'package:tripthread/widgets/media/media_seek.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
+import 'package:tripthread/utils/user_facing_error.dart';
 
 class FinalPostEditScreen extends StatefulWidget {
   final String tripId;
@@ -443,7 +444,14 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
+        SnackBar(
+          content: Text(
+            userFacingError(
+              error,
+              fallback: 'Could not add that photo. Please try again.',
+            ),
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);

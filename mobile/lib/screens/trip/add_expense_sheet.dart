@@ -57,12 +57,23 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
         ..addListener(_onSplitInputsChanged);
     }
     _amountController.addListener(_onSplitInputsChanged);
+    _titleController.addListener(_onFormInputsChanged);
   }
 
   void _onSplitInputsChanged() {
+    _onFormInputsChanged();
+  }
+
+  void _onFormInputsChanged() {
     if (!mounted) return;
     setState(() {
-      _formError = _splitBalanceError();
+      if (_formError != null && _validate() == null) {
+        _formError = null;
+      } else if (_formError != null) {
+        _formError = _validate() ?? _splitBalanceError();
+      } else {
+        _formError = _splitBalanceError();
+      }
     });
   }
 
@@ -331,7 +342,6 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
   @override
   Widget build(BuildContext context) {
     final currency = widget.summary.currency;
-    final canSave = _formError == null;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SafeArea(
@@ -376,6 +386,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                   hintText: 'Car rental, Airbnb, dinner…',
                 ),
                 textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => _onFormInputsChanged(),
               ),
               const SizedBox(height: 8),
               // 3. Category
@@ -505,8 +516,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                   return SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed:
-                          provider.isSaving || !canSave ? null : _submit,
+                      onPressed: provider.isSaving ? null : _submit,
                       child: provider.isSaving
                           ? const SizedBox(
                               width: 18,

@@ -5,6 +5,7 @@ import { MediaType, UserSafetyAction } from "@prisma/client";
 import { prisma } from "../../src/lib/prisma";
 import { cleanDb, createUser, getAuthToken } from "../testUtils";
 import { POST as createUserPost } from "../../src/app/api/user-posts/route";
+import { GET as listUserPostDrafts } from "../../src/app/api/user-posts/drafts/route";
 import {
   DELETE as deleteUserPost,
   PATCH as updateUserPost,
@@ -94,6 +95,39 @@ describe("Direct posts", () => {
     const publishedBody = await json(published);
     expect(published.status).toBe(200);
     expect(publishedBody.data.isPublished).toBe(true);
+
+    const drafts = await listUserPostDrafts(
+      authRequest("http://localhost/api/user-posts/drafts", "GET", token)
+    );
+    const draftsBody = await json(drafts);
+    expect(drafts.status).toBe(200);
+    expect(draftsBody.data).toEqual([]);
+  });
+
+  it("lists unpublished drafts for the owner", async () => {
+    const author = await createUser({ email: "draft-list@test.com", name: "Drafts" });
+    const photo = "https://cdn.example.com/draft-list.jpg";
+    await ownPhoto(author.id, photo);
+    const token = await getAuthToken(author);
+
+    const created = await createUserPost(
+      authRequest("http://localhost/api/user-posts", "POST", token, {
+        caption: "Keep this for later",
+        media: [photo],
+        isPublished: false,
+      })
+    );
+    const createdBody = await json(created);
+    expect(created.status).toBe(200);
+
+    const drafts = await listUserPostDrafts(
+      authRequest("http://localhost/api/user-posts/drafts", "GET", token)
+    );
+    const draftsBody = await json(drafts);
+    expect(drafts.status).toBe(200);
+    expect(draftsBody.data).toHaveLength(1);
+    expect(draftsBody.data[0].id).toBe(createdBody.data.id);
+    expect(draftsBody.data[0].isPublished).toBe(false);
   });
 
   it("publishes a caption, the author's photo, and a location", async () => {

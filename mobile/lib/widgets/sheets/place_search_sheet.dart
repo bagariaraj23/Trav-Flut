@@ -3,6 +3,7 @@ import 'package:tripthread/models/place.dart';
 import 'package:tripthread/services/places_service.dart';
 import 'package:tripthread/utils/debouncer.dart';
 import 'package:tripthread/utils/place_search_cache.dart';
+import 'package:tripthread/utils/user_facing_error.dart';
 
 class PlaceSearchSheet extends StatefulWidget {
   final ScrollController controller;
@@ -75,7 +76,11 @@ class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
       } catch (e) {
         if (mounted) {
           setState(() {
-            _error = 'Failed to search places. Please try again.';
+            _error = userFacingError(
+              e,
+              fallback:
+                  'Could not search places. Check your connection and try again.',
+            );
             _isLoading = false;
           });
         }

@@ -1202,9 +1202,17 @@ class ApiService {
       }
     } on DioException catch (e) {
       debugPrint('[ApiService] Search places DioException: ${e.message}');
+      final data = e.response?.data;
+      final apiError = data is Map ? data['error']?.toString() : null;
       return ApiResponse<List<Place>>(
         success: false,
-        error: e.response?.data['error'] ?? 'Network error occurred',
+        error: apiError ?? 'Could not search places. Check your connection and try again.',
+      );
+    } catch (e) {
+      debugPrint('[ApiService] Search places error: $e');
+      return ApiResponse<List<Place>>(
+        success: false,
+        error: 'Could not search places. Check your connection and try again.',
       );
     }
   }
@@ -2539,6 +2547,38 @@ class ApiService {
       return ApiResponse<Map<String, dynamic>>(
         success: false,
         error: 'An unexpected error occurred',
+      );
+    }
+  }
+
+  Future<ApiResponse<List<Map<String, dynamic>>>> listDirectPostDrafts() async {
+    try {
+      final response = await _dio.get('/user-posts/drafts');
+      if (response.data['success'] == true && response.data['data'] is List) {
+        final drafts = (response.data['data'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        return ApiResponse<List<Map<String, dynamic>>>(
+          success: true,
+          data: drafts,
+        );
+      }
+      return ApiResponse<List<Map<String, dynamic>>>(
+        success: false,
+        error: response.data['error'] ?? 'Could not load drafts',
+      );
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      final apiError = data is Map ? data['error']?.toString() : null;
+      return ApiResponse<List<Map<String, dynamic>>>(
+        success: false,
+        error: apiError ?? 'Could not load drafts',
+      );
+    } catch (_) {
+      return ApiResponse<List<Map<String, dynamic>>>(
+        success: false,
+        error: 'Could not load drafts',
       );
     }
   }

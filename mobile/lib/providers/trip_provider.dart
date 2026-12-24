@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:tripthread/models/trip.dart';
 import 'package:tripthread/models/trip_join_request.dart';
 import 'package:tripthread/services/trip_service.dart';
+import 'package:tripthread/utils/user_facing_error.dart';
 import 'package:tripthread/widgets/floating_trip_nav_button.dart';
 
 class TripProvider extends ChangeNotifier {
@@ -482,13 +483,19 @@ class TripProvider extends ChangeNotifier {
         notifyListeners();
         return true;
       } else {
-        _error = response.error ?? 'Failed to add entry';
+        _error = userFacingError(
+          response.error,
+          fallback: 'Could not add that entry. Please try again.',
+        );
         debugPrint('[TripProvider] Entry creation failed: $_error');
         notifyListeners();
         return false;
       }
     } catch (e, stackTrace) {
-      _error = 'An unexpected error occurred: ${e.toString()}';
+      _error = userFacingError(
+        e,
+        fallback: 'Could not add that entry. Please try again.',
+      );
       debugPrint('[TripProvider] Add thread entry error: $e');
       debugPrint('[TripProvider] Stack trace: $stackTrace');
       notifyListeners();
