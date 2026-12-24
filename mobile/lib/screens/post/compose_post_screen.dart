@@ -259,7 +259,13 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
   @override
   Widget build(BuildContext context) {
     final hasCoords = _latitude != null && _longitude != null;
-    return Scaffold(
+    return PopScope(
+      canPop: _editing,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop || _editing) return;
+        context.go('/home', extra: {'explicitHome': true});
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(_editing ? 'Edit post' : 'New post'),
       ),
@@ -406,6 +412,7 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

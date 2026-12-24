@@ -20,6 +20,15 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Capture journeys. Share stories.">
   <meta name="theme-color" content="#FAF8F4">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #FAF8F4;
+      overflow: hidden;
+    }
+  </style>
 
   <!-- Stay in the browser tab. A standalone manifest installed a second app named tripthread. -->
   <meta name="mobile-web-app-capable" content="no">
@@ -40,6 +49,39 @@
           registration.unregister();
         });
       });
+    }
+  </script>
+  <script>
+    // Flutter replaces the viewport tag on startup. Keep the keyboard-aware one.
+    var desiredViewport = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content';
+    var applyViewport = function () {
+      var meta = document.querySelector('meta[name="viewport"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = 'viewport';
+        document.head.appendChild(meta);
+      }
+      if (meta.content !== desiredViewport) {
+        meta.content = desiredViewport;
+      }
+    };
+    applyViewport();
+    window.addEventListener('load', applyViewport);
+    new MutationObserver(applyViewport).observe(document.head, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['content']
+    });
+
+    // iOS Safari can leave the visual viewport scrolled after the keyboard closes.
+    if (window.visualViewport) {
+      var resetViewport = function () {
+        window.scrollTo(0, 0);
+        applyViewport();
+      };
+      window.visualViewport.addEventListener('resize', resetViewport);
+      window.visualViewport.addEventListener('scroll', resetViewport);
     }
   </script>
   <script src="flutter_bootstrap.js" async></script>

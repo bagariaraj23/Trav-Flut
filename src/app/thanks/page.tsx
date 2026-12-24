@@ -5,8 +5,8 @@ import ThanksExperience from "./ThanksExperience";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Thank you · TripThread",
-  description: "Thank you for supporting TripThread.",
+  title: "Thank you · TripThrd",
+  description: "Thank you for supporting TripThrd.",
 };
 
 export default async function ThanksPage({

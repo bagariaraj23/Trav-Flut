@@ -16,16 +16,21 @@ String? chatReturnLocation(BuildContext context) {
   return from;
 }
 
-/// Leaves a pushed chat route.
-///
-/// A normal pop drops every chat screen and lands on home, so this goes
-/// straight to the screen that opened the chat.
+/// Leaves a pushed chat route with the same reverse animation as other pages.
 void leaveChatRoute(BuildContext context, {required String fallback}) {
+  if (context.canPop()) {
+    context.pop();
+    return;
+  }
   context.go(chatReturnLocation(context) ?? fallback);
 }
 
 /// Back from chat details returns to that chat and keeps its return location.
 void leaveChatSettings(BuildContext context, String conversationId) {
+  if (context.canPop()) {
+    context.pop();
+    return;
+  }
   context.go(
     '/chat/$conversationId',
     extra: GoRouterState.of(context).extra,

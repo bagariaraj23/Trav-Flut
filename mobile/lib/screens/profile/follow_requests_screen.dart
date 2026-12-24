@@ -126,7 +126,8 @@ class _FollowRequestsScreenState extends State<FollowRequestsScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (userProvider.followRequestsError != null) {
+          if (userProvider.followRequestsError != null &&
+              userProvider.pendingFollowRequests.isEmpty) {
             return AppFeedback.error(
               context: context,
               title: 'Error loading requests',

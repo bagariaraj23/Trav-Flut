@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
         keyId: order.keyId,
         amountMinor: parsed.amountMinor,
         currency: parsed.currency,
-        name: "TripThread",
+        name: "TripThrd",
         description: "Chip in",
       });
     });

@@ -36,7 +36,7 @@ export default function SupportForm({ email }: { email: string }) {
     }
   }
 
-  const mailto = `mailto:${email}?subject=${encodeURIComponent("TripThread support")}&body=${encodeURIComponent(message)}`;
+  const mailto = `mailto:${email}?subject=${encodeURIComponent("TripThrd support")}&body=${encodeURIComponent(message)}`;
 
   return (
     <form onSubmit={onSubmit} className="mt-8 max-w-xl">

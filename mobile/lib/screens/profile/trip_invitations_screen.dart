@@ -83,7 +83,8 @@ class _TripInvitationsScreenState extends State<TripInvitationsScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (tripProvider.tripInvitesError != null) {
+          if (tripProvider.tripInvitesError != null &&
+              tripProvider.pendingTripInvitations.isEmpty) {
             return AppFeedback.error(
               context: context,
               title: 'Error loading invitations',

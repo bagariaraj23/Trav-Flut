@@ -38,12 +38,12 @@ export default function ShareBridgePage() {
 
   return (
     <main style={{ padding: 24, maxWidth: 480, fontFamily: "system-ui, sans-serif" }}>
-      <h1 style={{ fontSize: "1.25rem" }}>TripThread</h1>
-      <p>Opening the TripThread app…</p>
+      <h1 style={{ fontSize: "1.25rem" }}>TripThrd</h1>
+      <p>Opening the TripThrd app…</p>
       {showFallback && (
         <div style={{ marginTop: 24 }}>
           <p style={{ color: "#555" }}>
-            If the app did not open, tap below. Install TripThread if you do not have it yet.
+            If the app did not open, tap below. Install TripThrd if you do not have it yet.
           </p>
           <p style={{ marginTop: 16 }}>
             <a
@@ -58,7 +58,7 @@ export default function ShareBridgePage() {
                 fontWeight: 600,
               }}
             >
-              Open in TripThread
+              Open in TripThrd
             </a>
           </p>
         </div>

@@ -710,7 +710,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     return PopScope(
-      canPop: false,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _leave();

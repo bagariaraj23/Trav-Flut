@@ -29,7 +29,7 @@
 
   <!-- Wordmark (white text for dark backgrounds) -->
   <text x="54" y="33" font-family="'Nunito', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.3" fill="#F1F5F9">
-    Trip<tspan fill="#38BDF8">Thread</tspan>
+    Trip<tspan fill="#38BDF8">Thrd</tspan>
   </text>
 
   <defs>

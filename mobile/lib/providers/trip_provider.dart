@@ -789,6 +789,7 @@ class TripProvider extends ChangeNotifier {
       final response = await _tripService.getPendingTripInvitations();
       if (response.success && response.data != null) {
         _pendingTripInvitations = response.data!;
+        _tripInvitesError = null;
       } else {
         _tripInvitesError = response.error ?? 'Failed to load invitations';
       }

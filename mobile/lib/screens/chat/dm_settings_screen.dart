@@ -105,7 +105,7 @@ class _DmSettingsScreenState extends State<DmSettingsScreen> {
         : (other?.username ?? 'Chat');
     final theyClosed = _incoming == 'BLOCK' || _incoming == 'RESTRICT';
     return PopScope(
-      canPop: false,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         leaveChatSettings(context, widget.conversationId);

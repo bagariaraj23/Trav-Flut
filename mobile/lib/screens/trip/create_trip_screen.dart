@@ -302,11 +302,6 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Plan a New Trip'),
-          leading: IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () =>
-                context.go('/home', extra: {'explicitHome': true}),
-          ),
         ),
         body: AppLayout.reading(
           context: context,

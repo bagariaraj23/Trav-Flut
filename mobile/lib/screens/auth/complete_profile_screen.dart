@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -97,6 +98,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         }
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: !kIsWeb,
         appBar: AppBar(
           title: const Text('Complete your profile'),
           automaticallyImplyLeading: false,

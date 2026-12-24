@@ -2,7 +2,7 @@ import sgMail from "@sendgrid/mail";
 
 const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY!;
 const MAIL_FROM = process.env.MAIL_FROM || "no-reply@your-domain";
-const APP_NAME = process.env.APP_NAME || "TripThread";
+const APP_NAME = process.env.APP_NAME || "TripThrd";
 const DEBUG = process.env.SENDGRID_DEBUG === "1";
 
 if (SENDGRID_API_KEY) {
@@ -112,7 +112,7 @@ export async function sendEarlyAccessEmail({
   const androidLines = [
     greeting,
     "",
-    "You're on the TripThread Android early access list.",
+    "You're on the TripThrd Android early access list.",
     firebaseInvited
       ? "Firebase will also email you a link to install the app."
       : "",
@@ -121,7 +121,7 @@ export async function sendEarlyAccessEmail({
   const iosLines = [
     greeting,
     "",
-    "We received your request for early access to TripThread on iPhone.",
+    "We received your request for early access to TripThrd on iPhone.",
     "We'll email this address when it's ready for you.",
   ];
   const lines = platform === "ANDROID" ? androidLines : iosLines;

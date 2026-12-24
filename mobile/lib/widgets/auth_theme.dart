@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tripthread/utils/app_theme.dart';
@@ -39,7 +40,16 @@ class AuthTheme extends StatelessWidget {
             ),
           ),
         ),
-        child: child,
+        child: kIsWeb
+            ? MediaQuery(
+                // Flutter web can keep the keyboard inset after the keyboard
+                // closes, which shrinks the scaffold and leaves a blank band.
+                data: MediaQuery.of(context).copyWith(
+                  viewInsets: EdgeInsets.zero,
+                ),
+                child: child,
+              )
+            : child,
       ),
     );
   }
