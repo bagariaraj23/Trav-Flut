@@ -90,8 +90,44 @@ void main() {
     await tester.pump();
 
     expect(find.text('All settled'), findsOneWidget);
+    expect(find.text('Your projected expense'), findsOneWidget);
     expect(find.text('No open payments.'), findsOneWidget);
     expect(find.text('Add expense'), findsOneWidget);
+  });
+
+  testWidgets('Money pane shows live projected expenses for every member',
+      (tester) async {
+    final expenseProvider = ExpenseProvider(
+      expenseService: _PaidSettlementService(),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthProvider>.value(
+              value: MockAuthProvider(),
+            ),
+            ChangeNotifierProvider<ExpenseProvider>.value(
+              value: expenseProvider,
+            ),
+          ],
+          child: const Scaffold(
+            body: TripMoneyPane(tripId: 'trip-1'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Your projected expense'), findsOneWidget);
+    expect(find.text('Everyone\'s projected expense'), findsOneWidget);
+    expect(find.text('Me (You)'), findsOneWidget);
+    expect(find.text('Them'), findsWidgets);
+    expect(find.textContaining('Paid'), findsWidgets);
+    expect(find.textContaining('Settled'), findsWidgets);
   });
 
   testWidgets('Mark as paid failure is shown when a summary is already loaded',
@@ -157,11 +193,19 @@ void main() {
     await tester.pump();
     await tester.pump();
 
+    await tester.scrollUntilVisible(
+      find.text('Already paid'),
+      200,
+    );
     expect(find.text('Already paid'), findsOneWidget);
     expect(find.textContaining('Them paid Me'), findsOneWidget);
     expect(find.byIcon(Icons.undo), findsNothing);
     expect(find.textContaining('Pay in GPay'), findsNothing);
     expect(find.textContaining('tap for shares'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Splits are locked after a settlement is recorded.'),
+      200,
+    );
     expect(
       find.text('Splits are locked after a settlement is recorded.'),
       findsOneWidget,

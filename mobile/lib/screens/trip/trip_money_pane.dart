@@ -74,6 +74,37 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
     return null;
   }
 
+  /// Share of the trip after splits. Settlements move cash; they do not change this.
+  int _projectedExpenseMinor(ExpenseSummary summary, String? userId) {
+    if (userId == null) return 0;
+    return _member(summary, userId)?.owedMinor ?? 0;
+  }
+
+  String _remainingLabel(int netMinor, String currency) {
+    if (netMinor > 0) {
+      return 'Gets back ${formatMoneyMinor(netMinor, currency: currency)}';
+    }
+    if (netMinor < 0) {
+      return 'Still owes ${formatMoneyMinor(-netMinor, currency: currency)}';
+    }
+    return 'Settled';
+  }
+
+  List<ExpenseMemberBalance> _membersForViewer(
+    ExpenseSummary summary,
+    String? currentUserId,
+  ) {
+    final members = [...summary.members];
+    members.sort((a, b) {
+      if (a.userId == currentUserId) return -1;
+      if (b.userId == currentUserId) return 1;
+      return _name(summary, a.userId)
+          .toLowerCase()
+          .compareTo(_name(summary, b.userId).toLowerCase());
+    });
+    return members;
+  }
+
   Future<void> _openAdd(ExpenseSummary summary) async {
     await showModalBottomSheet<bool>(
       context: context,
@@ -233,6 +264,7 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
           return const Center(child: Text('No money data yet'));
         }
         final currency = summary.currency;
+        final projectedExpense = _projectedExpenseMinor(summary, currentUserId);
         String headline;
         if (summary.myNetMinor > 0) {
           headline = 'You are owed ${formatMoneyMinor(summary.myNetMinor, currency: currency)}';
@@ -267,6 +299,26 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                             'Trip total ${formatMoneyMinor(summary.totalSpendMinor, currency: currency)} · $currency',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Your projected expense',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                          Text(
+                            formatMoneyMinor(projectedExpense, currency: currency),
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'This is your share after splits. Settlements only move money between people; they do not change this total.',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             'Optimized so fewer payments settle the group.',
@@ -278,6 +330,41 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                       ),
                     ),
                   ),
+                  if (summary.members.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'Everyone\'s projected expense',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Live share of the trip for each person. Only people on this trip can see this.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    ..._membersForViewer(summary, currentUserId).map((member) {
+                      final isSelf = member.userId == currentUserId;
+                      return Card(
+                        child: ListTile(
+                          leading: _avatar(member),
+                          title: Text(
+                            isSelf
+                                ? '${_name(summary, member.userId)} (You)'
+                                : _name(summary, member.userId),
+                          ),
+                          subtitle: Text(
+                            'Paid ${formatMoneyMinor(member.paidMinor, currency: currency)} · ${_remainingLabel(member.netMinor, currency)}',
+                          ),
+                          trailing: Text(
+                            formatMoneyMinor(member.owedMinor, currency: currency),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                   const SizedBox(height: 16),
                   Text('Who pays whom', style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 8),
