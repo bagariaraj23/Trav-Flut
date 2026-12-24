@@ -147,6 +147,9 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
 
   void _reorderPhotos(int oldIndex, int newIndex) {
     setState(() {
+      // Flutter 3.38 still uses onReorder, which reports the drop index
+      // before the dragged item is removed.
+      if (newIndex > oldIndex) newIndex -= 1;
       final item = _media.removeAt(oldIndex);
       _media.insert(newIndex, item);
     });
@@ -427,7 +430,7 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
                       scrollDirection: Axis.horizontal,
                       buildDefaultDragHandles: false,
                       itemCount: _media.length,
-                      onReorderItem: _reorderPhotos,
+                      onReorder: _reorderPhotos,
                       itemBuilder: (context, index) {
                         final url = _media[index];
                         return Padding(
