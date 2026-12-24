@@ -7,7 +7,6 @@ import 'package:tripthread/providers/trip_provider.dart';
 import 'package:tripthread/models/trip.dart';
 import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:tripthread/widgets/media/local_file_image.dart';
 import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/widgets/place_autocomplete_field.dart';
@@ -126,12 +125,14 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       final file = await mediaService.pickImage(fromCamera: fromCamera);
       if (file != null) {
         final fileSize = await file.length();
+        final mediaType = await mediaService.detectMediaType(file);
+        if (!mounted) return;
         setState(() {
           _selectedCoverMedia = Media(
             id: '',
             url: file.path,
             publicId: '',
-            type: mediaService.getMediaType(file),
+            type: mediaType,
             filename: mediaService.getFileName(file),
             size: fileSize,
             width: null,
@@ -205,7 +206,10 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       });
       try {
         final uploadedMedia = await mediaService.uploadMediaToCloudinary(
-          file: XFile(_selectedCoverMedia!.url),
+          file: mediaService.pendingMediaFile(
+            _selectedCoverMedia!.url,
+            _selectedCoverMedia!.filename,
+          ),
           usage: 'trip_cover',
           onProgress: (progress) {
             if (!mounted) return;

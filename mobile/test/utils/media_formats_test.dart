@@ -24,4 +24,10 @@ void main() {
     expect(sanitizeUploadFilename('Screen Recording.MOV'), 'Screen_Recording.mov');
     expect(jpegFilenameFor('IMG_1234.HEIC'), 'IMG_1234.jpg');
   });
+
+  test('allows browser picks that arrive without an extension', () {
+    expect(Validators.validateFile('image', 1200), isNull);
+    expect(isBrowserBlobPath('blob:https://app.tripthrd.com/abc'), isTrue);
+    expect(mimeTypeForFilename('IMG_1234.HEIC'), 'image/heic');
+  });
 }

@@ -18,7 +18,6 @@ import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
 import 'package:tripthread/widgets/thread/thread_entry_card.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:tripthread/widgets/media/app_video.dart';
 import 'package:tripthread/widgets/media/media_gallery_viewer.dart';
 import 'package:tripthread/widgets/media/local_file_image.dart';
@@ -697,7 +696,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           id: '',
           url: file.path,
           publicId: '',
-          type: mediaService.getMediaType(file),
+          type: await mediaService.detectMediaType(file),
           filename: mediaService.getFileName(file),
           size: fileSize,
           width: null,
@@ -739,7 +738,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
             id: '',
             url: file.path,
             publicId: '',
-            type: mediaService.getMediaType(file),
+            type: await mediaService.detectMediaType(file),
             filename: mediaService.getFileName(file),
             size: fileSize,
             width: null,
@@ -808,7 +807,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           id: '',
           url: file.path,
           publicId: '',
-          type: mediaService.getMediaType(file),
+          type: await mediaService.detectMediaType(file),
           filename: mediaService.getFileName(file),
           size: fileSize,
           width: null,
@@ -946,7 +945,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
 
     if (!media.url.startsWith('http')) {
       final uploadedMedia = await mediaService.uploadMediaToCloudinary(
-        file: XFile(media.url),
+        file: mediaService.pendingMediaFile(media.url, media.filename),
         tripId: widget.tripId,
         usage: 'thread_entry',
         onProgress: (progress) {
