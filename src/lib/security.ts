@@ -105,9 +105,15 @@ export function validateFileUpload(file: {
     'image/jpg',
     'image/png',
     'image/gif',
+    'image/webp',
+    'image/heic',
+    'image/heif',
     'video/mp4',
     'video/mov',
-    'video/avi'
+    'video/quicktime',
+    'video/x-m4v',
+    'video/avi',
+    'video/x-msvideo',
   ]
 
   if (!allowedTypes.includes(file.type)) {
