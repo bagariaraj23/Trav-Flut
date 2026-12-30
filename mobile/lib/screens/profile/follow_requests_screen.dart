@@ -6,6 +6,7 @@ import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/models/follow_status.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
 
 class FollowRequestsScreen extends StatefulWidget {
@@ -93,28 +94,16 @@ class _FollowRequestsScreenState extends State<FollowRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && context.mounted) {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
-        }
+        if (!didPop && context.mounted) leaveRoute(context);
       },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Follow Requests'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            },
+            onPressed: () => leaveRoute(context),
           ),
         ),
       body: AppLayout.reading(

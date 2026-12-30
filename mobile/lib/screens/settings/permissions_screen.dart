@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_permissions.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 
 class PermissionsScreen extends StatefulWidget {
   const PermissionsScreen({super.key});
@@ -66,13 +66,11 @@ class _PermissionsScreenState extends State<PermissionsScreen>
         title: const Text('Permissions and data'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/settings');
-            }
-          },
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/settings',
+            fallbackExtra: null,
+          ),
         ),
       ),
       body: AppLayout.reading(

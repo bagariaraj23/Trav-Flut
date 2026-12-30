@@ -14,6 +14,7 @@ import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/user_display_labels.dart';
 
 /// Time grouping for notifications
@@ -431,28 +432,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
-        }
+        if (!didPop) leaveRoute(context);
       },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Notifications'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            },
+            onPressed: () => leaveRoute(context),
           ),
         ),
         body: AppLayout.reading(

@@ -13,6 +13,7 @@ import 'package:tripthread/widgets/engagement/engagement_action_bar.dart';
 import 'package:tripthread/widgets/mention_text.dart';
 import 'package:tripthread/widgets/sheets/comment_bottom_sheet.dart';
 import 'package:tripthread/widgets/sheets/share_bottom_sheet.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 
 class PostDetailScreen extends StatefulWidget {
   final String entityType;
@@ -180,7 +181,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       context.go(from);
       return;
     }
-    context.go('/home');
+    leaveRoute(context);
   }
 
   @override

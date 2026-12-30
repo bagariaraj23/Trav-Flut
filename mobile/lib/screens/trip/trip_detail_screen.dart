@@ -212,7 +212,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         );
         await _loadTrip();
         if (!mounted || beforeStart) return;
-        navigator.go('/trip/${widget.tripId}/final-post');
+        navigator.push('/trip/${widget.tripId}/final-post');
       }
     }
   }
@@ -1118,7 +1118,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             if (_trip!.status == TripStatus.ongoing) ...[
               ElevatedButton.icon(
                 onPressed: () {
-                  context.go(
+                  context.push(
                     '/trip/${widget.tripId}/thread',
                     extra: {'from': '/trip/${widget.tripId}'},
                   );
@@ -1237,7 +1237,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               if (_isOwnerOrParticipant())
                 ElevatedButton.icon(
                   onPressed: () {
-                    context.go('/trip/${widget.tripId}/final-post');
+                    context.push('/trip/${widget.tripId}/final-post');
                   },
                   icon: const Icon(Icons.auto_awesome),
                   label: Text(
@@ -1277,7 +1277,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 if (entries.isNotEmpty)
                   TextButton(
                     onPressed: () {
-                      context.go(
+                      context.push(
                         '/trip/${widget.tripId}/thread',
                         extra: {'from': '/trip/${widget.tripId}'},
                       );

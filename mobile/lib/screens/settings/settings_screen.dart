@@ -6,6 +6,7 @@ import 'package:tripthread/services/google_sign_in_service.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/logout_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -75,28 +76,16 @@ class SettingsScreen extends StatelessWidget {
         }
 
         return PopScope(
-          canPop: true,
+          canPop: GoRouter.of(context).canPop(),
           onPopInvokedWithResult: (didPop, result) {
-            if (!didPop) {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            }
+            if (!didPop) leaveRoute(context);
           },
           child: Scaffold(
             appBar: AppBar(
               title: const Text('Settings'),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go('/home');
-                  }
-                },
+                onPressed: () => leaveRoute(context),
               ),
             ),
             body: AppLayout.reading(

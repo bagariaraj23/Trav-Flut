@@ -8,6 +8,7 @@ import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/tripthread_logo.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
@@ -102,7 +103,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         title: const Text('Reset Password'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/login'),
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/login',
+            fallbackExtra: null,
+          ),
         ),
       ),
       body: AppLayout.authFormBody(
@@ -306,7 +311,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         if (authProvider.error != null) {
                           authProvider.clearError();
                         }
-                        context.go('/login');
+                        leaveRoute(
+                          context,
+                          fallback: '/login',
+                          fallbackExtra: null,
+                        );
                       },
                       child: const Text('Sign In'),
                     ),
