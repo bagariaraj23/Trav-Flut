@@ -95,6 +95,41 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
     ]);
   }
 
+  Widget _buildMissingDraft(FinalPostProvider provider) {
+    final tripEnded = _trip?.status == TripStatus.ended;
+    final missingRecap = provider.error == 'Final post not found' ||
+        provider.error == 'Trip must be ended before generating a final post';
+    final message = _tripError ??
+        (_trip != null && !tripEnded
+            ? 'End the trip to create a recap.'
+            : missingRecap
+                ? 'Could not load the recap for this trip.'
+                : provider.error ??
+                    (tripEnded
+                        ? 'Could not load the recap for this trip.'
+                        : 'End the trip to create a recap.'));
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => _refresh(provider),
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _syncControllers(TripFinalPost? draft) {
     if (draft == null) return;
     _updateController(_summaryController, draft.summaryText);
@@ -157,7 +192,7 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
     final draft = provider.draft;
     _syncControllers(draft);
 
-    final isBusy = provider.isLoading || draft == null || _isTripLoading;
+    final isBusy = provider.isLoading || _isTripLoading;
     final canEditContent = draft != null && provider.canEdit;
 
     return Scaffold(
@@ -183,6 +218,8 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
       ),
       body: isBusy
           ? const Center(child: CircularProgressIndicator())
+          : draft == null
+          ? _buildMissingDraft(provider)
           : AppLayout.reading(
               context: context,
               child: RefreshIndicator(

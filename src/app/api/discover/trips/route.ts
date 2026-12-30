@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { AuthService } from "@/lib/auth";
 import { paginationSchema } from "@/lib/validation";
@@ -59,7 +58,7 @@ export async function GET(request: NextRequest) {
             | null;
 
           const q = (searchParams.get("q") || "").trim().slice(0, 80);
-          const like = `%${q.replace(/[%_]/g, "")}%`;
+          const qLower = q.toLowerCase();
 
           console.log(
             `[API] GET /discover/trips - Filters: status=${status}, mood=${mood}, q=${q || "none"}`
@@ -85,23 +84,30 @@ export async function GET(request: NextRequest) {
           // Build where clause for trips
           const whereClause: any = {
             // Exclude current user's own trips from discovery
-            userId: { not: currentUserId },
+            userId:
+              hiddenUserIds.length > 0
+                ? { not: currentUserId, notIn: hiddenUserIds }
+                : { not: currentUserId },
             // Only show ongoing and ended trips (not upcoming)
             status: status ? status : { in: ["ONGOING", "ENDED"] },
-            OR: [
-              // Trips from followed users
-              ...(followedUserIds.length > 0
-                ? [
-                    {
-                      userId: { in: followedUserIds },
-                    },
-                  ]
-                : []),
-              // Trips from public users
+            AND: [
               {
-                user: {
-                  isPrivate: false,
-                },
+                OR: [
+                  // Trips from followed users
+                  ...(followedUserIds.length > 0
+                    ? [
+                        {
+                          userId: { in: followedUserIds },
+                        },
+                      ]
+                    : []),
+                  // Trips from public users
+                  {
+                    user: {
+                      isPrivate: false,
+                    },
+                  },
+                ],
               },
             ],
           };
@@ -116,115 +122,70 @@ export async function GET(request: NextRequest) {
             JSON.stringify(whereClause, null, 2)
           );
 
-          // Rank in SQL: followed authors, denormalized engagement, ongoing, then recency.
           console.log(`[API] GET /discover/trips - Fetching page and total`);
-          const statusSql = status
-            ? Prisma.sql`t.status = ${status}::"TripStatus"`
-            : Prisma.sql`t.status IN ('ONGOING'::"TripStatus", 'ENDED'::"TripStatus")`;
-          const moodSql = mood
-            ? Prisma.sql`AND t.mood = ${mood}::"TripMood"`
-            : Prisma.empty;
-          const audienceSql =
-            followedUserIds.length > 0
-              ? Prisma.sql`(t."userId" IN (${Prisma.join(followedUserIds)}) OR u."isPrivate" = false)`
-              : Prisma.sql`u."isPrivate" = false`;
-          const followedRank =
-            followedUserIds.length > 0
-              ? Prisma.sql`CASE WHEN t."userId" IN (${Prisma.join(followedUserIds)}) THEN 0 ELSE 1 END`
-              : Prisma.sql`1`;
-          const searchSql = q
-            ? Prisma.sql`AND (
-                t.title ILIKE ${like}
-                OR COALESCE(t.description, '') ILIKE ${like}
-                OR COALESCE(u.name, '') ILIKE ${like}
-                OR COALESCE(u.username, '') ILIKE ${like}
-                OR EXISTS (
-                  SELECT 1 FROM unnest(t.destinations) AS d
-                  WHERE d ILIKE ${like}
-                )
-              )`
-            : Prisma.empty;
-          const hiddenSql =
-            hiddenUserIds.length > 0
-              ? Prisma.sql`AND t."userId" NOT IN (${Prisma.join(hiddenUserIds)})`
-              : Prisma.empty;
-
-          const [totalRows, rankedIds] = await Promise.all([
-            prisma.$queryRaw<Array<{ count: bigint }>>`
-              SELECT COUNT(*)::bigint AS count
-              FROM trips t
-              INNER JOIN users u ON u.id = t."userId"
-              WHERE t."userId" <> ${currentUserId}
-                AND ${statusSql}
-                ${moodSql}
-                AND ${audienceSql}
-                ${searchSql}
-                ${hiddenSql}
-            `,
-            prisma.$queryRaw<Array<{ id: string }>>`
-              SELECT t.id
-              FROM trips t
-              INNER JOIN users u ON u.id = t."userId"
-              WHERE t."userId" <> ${currentUserId}
-                AND ${statusSql}
-                ${moodSql}
-                AND ${audienceSql}
-                ${searchSql}
-                ${hiddenSql}
-              ORDER BY
-                ${followedRank},
-                (t."entryCount" + t."participantCount") DESC,
-                CASE WHEN t.status = 'ONGOING' THEN 0 ELSE 1 END,
-                t."updatedAt" DESC
-              LIMIT ${limitNum}
-              OFFSET ${offset}
-            `,
-          ]);
-          const totalCount = Number(totalRows[0]?.count ?? 0);
-          const orderedIds = rankedIds.map((row) => row.id);
+          const tripRows = await prisma.trip.findMany({
+            where: whereClause,
+            include: {
+              user: {
+                select: {
+                  id: true,
+                  email: true,
+                  username: true,
+                  name: true,
+                  avatarUrl: true,
+                  bio: true,
+                  isPrivate: true,
+                  createdAt: true,
+                  updatedAt: true,
+                },
+              },
+              coverMedia: {
+                select: {
+                  id: true,
+                  url: true,
+                  publicId: true,
+                  type: true,
+                  filename: true,
+                  size: true,
+                  width: true,
+                  height: true,
+                  duration: true,
+                  uploadedById: true,
+                  tripId: true,
+                  createdAt: true,
+                },
+              },
+            },
+          });
+          const matchedTrips = q
+            ? tripRows.filter((trip) => {
+                const haystacks = [
+                  trip.title,
+                  trip.description ?? "",
+                  trip.user?.name ?? "",
+                  trip.user?.username ?? "",
+                  ...trip.destinations,
+                ];
+                return haystacks.some((value) =>
+                  value.toLowerCase().includes(qLower)
+                );
+              })
+            : tripRows;
+          matchedTrips.sort((a, b) => {
+            const aFollowed = followedUserIds.includes(a.userId) ? 0 : 1;
+            const bFollowed = followedUserIds.includes(b.userId) ? 0 : 1;
+            if (aFollowed != bFollowed) return aFollowed - bFollowed;
+            const aScore = a.entryCount + a.participantCount;
+            const bScore = b.entryCount + b.participantCount;
+            if (aScore != bScore) return bScore - aScore;
+            const aOngoing = a.status === "ONGOING" ? 0 : 1;
+            const bOngoing = b.status === "ONGOING" ? 0 : 1;
+            if (aOngoing != bOngoing) return aOngoing - bOngoing;
+            return b.updatedAt.getTime() - a.updatedAt.getTime();
+          });
+          const totalCount = matchedTrips.length;
+          const trips = matchedTrips.slice(offset, offset + limitNum);
           console.log(`[API] GET /discover/trips - Total count: ${totalCount}`);
-
-          const tripRows =
-            orderedIds.length === 0
-              ? []
-              : await prisma.trip.findMany({
-                  where: { id: { in: orderedIds } },
-                  include: {
-                    user: {
-                      select: {
-                        id: true,
-                        email: true,
-                        username: true,
-                        name: true,
-                        avatarUrl: true,
-                        bio: true,
-                        isPrivate: true,
-                        createdAt: true,
-                        updatedAt: true,
-                      },
-                    },
-                    coverMedia: {
-                      select: {
-                        id: true,
-                        url: true,
-                        publicId: true,
-                        type: true,
-                        filename: true,
-                        size: true,
-                        width: true,
-                        height: true,
-                        duration: true,
-                        uploadedById: true,
-                        tripId: true,
-                        createdAt: true,
-                      },
-                    },
-                  },
-                });
-          const tripById = new Map(tripRows.map((trip) => [trip.id, trip]));
-          const trips = orderedIds
-            .map((id) => tripById.get(id))
-            .filter((trip): trip is (typeof tripRows)[number] => trip != null);
 
           console.log(
             `[API] GET /discover/trips - Found ${trips.length} trips`

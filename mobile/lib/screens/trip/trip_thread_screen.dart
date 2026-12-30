@@ -1594,12 +1594,18 @@ class _TripThreadScreenState extends State<TripThreadScreen>
     final nested = depth == 0
         ? card
         : Padding(
-            padding: EdgeInsets.only(left: 18.0 * depth.clamp(1, 4)),
+            padding: EdgeInsets.only(
+              left: 18.0 * depth.clamp(1, 4),
+              right: 18,
+              bottom: 2,
+            ),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 border: Border(
                   left: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant,
+                    color: Theme.of(context).colorScheme.primary.withValues(
+                      alpha: 0.55,
+                    ),
                     width: 2,
                   ),
                 ),

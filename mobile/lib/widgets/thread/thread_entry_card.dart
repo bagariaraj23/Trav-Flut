@@ -71,11 +71,19 @@ class ThreadEntryCard extends StatelessWidget {
                   onLongPress: canModerate ? onOpenActions : null,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(depth > 0 ? 12 : 16),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: scheme.outlineVariant),
+                      color: depth > 0
+                          ? scheme.surfaceContainerHighest.withValues(
+                              alpha: 0.72,
+                            )
+                          : scheme.surface,
+                      borderRadius: BorderRadius.circular(depth > 0 ? 12 : 16),
+                      border: Border.all(
+                        color: depth > 0
+                            ? scheme.outlineVariant.withValues(alpha: 0.7)
+                            : scheme.outlineVariant,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
