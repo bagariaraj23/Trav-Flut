@@ -6,9 +6,13 @@ import 'package:tripthread/providers/expense_provider.dart';
 import 'package:tripthread/screens/trip/add_expense_sheet.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/expense_analytics.dart';
+import 'package:tripthread/utils/expense_category_style.dart';
+import 'package:tripthread/utils/locale_dates.dart';
 import 'package:tripthread/utils/money.dart';
 import 'package:tripthread/utils/user_display_labels.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
+import 'package:tripthread/widgets/expense/spend_breakdown.dart';
 
 class TripMoneyPane extends StatefulWidget {
   final String tripId;
@@ -20,6 +24,9 @@ class TripMoneyPane extends StatefulWidget {
 }
 
 class _TripMoneyPaneState extends State<TripMoneyPane> {
+  String? _categoryFilter;
+  bool _showMineOnly = false;
+
   @override
   void initState() {
     super.initState();
@@ -138,6 +145,7 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
     TripExpense expense,
   ) async {
     final currency = expense.currency;
+    final style = expenseCategoryStyle(expense.category);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -163,65 +171,82 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                       ),
                     ),
                   ),
-                  Text(
-                    expense.title,
-                    style: Theme.of(ctx).textTheme.titleLarge,
-                  ),
-                const SizedBox(height: 4),
-                Text(
-                  '${categoryLabel(expense.category)} · '
-                  '${formatMoneyMinor(expense.amountMinor, currency: currency)} · '
-                  '${expense.splitMethod == 'EQUAL' ? 'Equal split' : expense.splitMethod.toLowerCase()}',
-                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: style.color.withValues(alpha: 0.16),
+                        foregroundColor: style.color,
+                        child: Icon(style.icon),
                       ),
-                ),
-                if (expense.payer != null) ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          expense.title,
+                          style: Theme.of(ctx).textTheme.titleLarge,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${style.label} · '
+                    '${formatMoneyMinor(expense.amountMinor, currency: currency)} · '
+                    '${expense.splitMethod == 'EQUAL' ? 'Equal split' : expense.splitMethod.toLowerCase()}',
+                    style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  if (expense.payer != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Paid by ${userPersonName(id: expense.payer!.id, username: expense.payer!.username, name: expense.payer!.name)}',
+                      style: Theme.of(ctx).textTheme.bodySmall,
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Text(
-                    'Paid by ${userPersonName(id: expense.payer!.id, username: expense.payer!.username, name: expense.payer!.name)}',
+                    LocaleDates.mediumDateTime(expense.createdAt.toLocal()),
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
-                ],
-                if (expense.note != null && expense.note!.isNotEmpty) ...[
+                  if (expense.note != null && expense.note!.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(expense.note!),
+                  ],
+                  const SizedBox(height: 16),
+                  Text(
+                    'Each person\'s share',
+                    style: Theme.of(ctx).textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 8),
-                  Text(expense.note!),
-                ],
-                const SizedBox(height: 16),
-                Text(
-                  'Each person\'s share',
-                  style: Theme.of(ctx).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 8),
-                if (expense.shares.isEmpty)
-                  const Text('No share details available.')
-                else
-                  ...expense.shares.map((share) {
-                    final name = _shareLabel(summary, share);
-                    final pct = expense.amountMinor > 0
-                        ? (share.shareMinor * 100 / expense.amountMinor)
-                        : 0.0;
-                    final weightNote = share.weight != null
-                        ? ' · ${share.weight} share${share.weight == 1 ? '' : 's'}'
-                        : '';
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: ChatAvatar(
-                        radius: 16,
-                        avatarUrl: share.user?.avatarUrl,
-                        username: share.user?.username,
-                        name: share.user?.name ?? name,
-                      ),
-                      title: Text(name),
-                      subtitle: Text(
-                        '${pct.toStringAsFixed(pct % 1 == 0 ? 0 : 1)}%$weightNote',
-                      ),
-                      trailing: Text(
-                        formatMoneyMinor(share.shareMinor, currency: currency),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    );
-                  }),
+                  if (expense.shares.isEmpty)
+                    const Text('No share details available.')
+                  else
+                    ...expense.shares.map((share) {
+                      final name = _shareLabel(summary, share);
+                      final pct = expense.amountMinor > 0
+                          ? (share.shareMinor * 100 / expense.amountMinor)
+                          : 0.0;
+                      final weightNote = share.weight != null
+                          ? ' · ${share.weight} share${share.weight == 1 ? '' : 's'}'
+                          : '';
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: ChatAvatar(
+                          radius: 16,
+                          avatarUrl: share.user?.avatarUrl,
+                          username: share.user?.username,
+                          name: share.user?.name ?? name,
+                        ),
+                        title: Text(name),
+                        subtitle: Text(
+                          '${pct.toStringAsFixed(pct % 1 == 0 ? 0 : 1)}%$weightNote',
+                        ),
+                        trailing: Text(
+                          formatMoneyMinor(share.shareMinor, currency: currency),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      );
+                    }),
                 ],
               ),
             ),
@@ -265,6 +290,11 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
         }
         final currency = summary.currency;
         final projectedExpense = _projectedExpenseMinor(summary, currentUserId);
+        final scopedExpenses = _showMineOnly
+            ? expensesForUser(provider.expenses, currentUserId)
+            : provider.expenses;
+        final visibleExpenses = expensesInCategory(scopedExpenses, _categoryFilter);
+        final myShareTotal = userShareTotalMinor(scopedExpenses, currentUserId);
         String headline;
         if (summary.myNetMinor > 0) {
           headline = 'You are owed ${formatMoneyMinor(summary.myNetMinor, currency: currency)}';
@@ -279,7 +309,8 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
             RefreshIndicator(
               onRefresh: _reload,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                key: const Key('trip-money-list'),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
                 children: [
                   Card(
                     color: _warmSurfaceHighlight(context),
@@ -312,24 +343,22 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'This is your share after splits. Settlements only move money between people; they do not change this total.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Optimized so fewer payments settle the group.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
                         ],
                       ),
                     ),
                   ),
+                  if (provider.expenses.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    SpendBreakdown(
+                      expenses: provider.expenses,
+                      currency: currency,
+                      selectedCategory: _categoryFilter,
+                      onSelectCategory: (category) {
+                        setState(() => _categoryFilter = category);
+                      },
+                      nameFor: (userId) => _name(summary, userId),
+                    ),
+                  ],
                   if (summary.members.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -346,20 +375,58 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                     const SizedBox(height: 8),
                     ..._membersForViewer(summary, currentUserId).map((member) {
                       final isSelf = member.userId == currentUserId;
+                      final share = summary.totalSpendMinor <= 0
+                          ? 0.0
+                          : member.owedMinor / summary.totalSpendMinor;
                       return Card(
-                        child: ListTile(
-                          leading: _avatar(member),
-                          title: Text(
-                            isSelf
-                                ? '${_name(summary, member.userId)} (You)'
-                                : _name(summary, member.userId),
-                          ),
-                          subtitle: Text(
-                            'Paid ${formatMoneyMinor(member.paidMinor, currency: currency)} · ${_remainingLabel(member.netMinor, currency)}',
-                          ),
-                          trailing: Text(
-                            formatMoneyMinor(member.owedMinor, currency: currency),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  _avatar(member),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          isSelf
+                                              ? '${_name(summary, member.userId)} (You)'
+                                              : _name(summary, member.userId),
+                                          style: const TextStyle(fontWeight: FontWeight.w600),
+                                        ),
+                                        Text(
+                                          'Paid ${formatMoneyMinor(member.paidMinor, currency: currency)} · ${_remainingLabel(member.netMinor, currency)}',
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Text(
+                                    formatMoneyMinor(member.owedMinor, currency: currency),
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(99),
+                                child: LinearProgressIndicator(
+                                  value: share.clamp(0, 1),
+                                  minHeight: 6,
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant
+                                      .withValues(alpha: 0.4),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -376,18 +443,39 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                   else
                     ...summary.openTransfers.map((t) {
                       return Card(
-                        child: ListTile(
-                          leading: _avatar(_member(summary, t.fromUserId)),
-                          title: Text(
-                            '${_name(summary, t.fromUserId)} → ${_name(summary, t.toUserId)}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            formatMoneyMinor(t.amountMinor, currency: currency),
-                          ),
-                          trailing: t.canMarkPaid
-                              ? PopupMenuButton<String>(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+                          child: Row(
+                            children: [
+                              _avatar(_member(summary, t.fromUserId)),
+                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.arrow_forward,
+                                size: 16,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 8),
+                              _avatar(_member(summary, t.toUserId)),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${_name(summary, t.fromUserId)} pays ${_name(summary, t.toUserId)}',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontWeight: FontWeight.w600),
+                                    ),
+                                    Text(
+                                      formatMoneyMinor(t.amountMinor, currency: currency),
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (t.canMarkPaid)
+                                PopupMenuButton<String>(
                                   tooltip: 'Settlement actions',
                                   icon: Icon(
                                     Icons.more_vert,
@@ -406,8 +494,9 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                                       child: Text('Mark as paid'),
                                     ),
                                   ],
-                                )
-                              : null,
+                                ),
+                            ],
+                          ),
                         ),
                       );
                     }),
@@ -417,6 +506,7 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                     ...summary.recordedSettlements.map((s) {
                       return ListTile(
                         dense: true,
+                        contentPadding: EdgeInsets.zero,
                         title: Text(
                           '${_name(summary, s.fromUserId)} paid ${_name(summary, s.toUserId)} ${formatMoneyMinor(s.amountMinor, currency: currency)}',
                         ),
@@ -424,11 +514,110 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                     }),
                   ],
                   const SizedBox(height: 16),
-                  Text('Expenses', style: Theme.of(context).textTheme.titleSmall),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Expenses',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                      if (_categoryFilter != null)
+                        TextButton(
+                          onPressed: () => setState(() => _categoryFilter = null),
+                          child: const Text('Show all'),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 8),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment<bool>(
+                        value: false,
+                        label: Text('All'),
+                        icon: Icon(Icons.receipt_long_outlined),
+                      ),
+                      ButtonSegment<bool>(
+                        value: true,
+                        label: Text('Mine'),
+                        icon: Icon(Icons.person_outline),
+                      ),
+                    ],
+                    selected: {_showMineOnly},
+                    onSelectionChanged: (value) {
+                      setState(() => _showMineOnly = value.first);
+                    },
+                  ),
+                  if (_showMineOnly) ...[
+                    const SizedBox(height: 12),
+                    Card(
+                      color: _warmSurfaceHighlight(context),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Your share',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                            Text(
+                              formatMoneyMinor(myShareTotal, currency: currency),
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${scopedExpenses.length} ${scopedExpenses.length == 1 ? 'expense' : 'expenses'} you paid, added, or split',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  if (scopedExpenses.isNotEmpty)
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: const Text('All'),
+                              selected: _categoryFilter == null,
+                              onSelected: (_) => setState(() => _categoryFilter = null),
+                            ),
+                          ),
+                          for (final row in spendByCategory(scopedExpenses))
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                avatar: Icon(
+                                  expenseCategoryStyle(row.category).icon,
+                                  size: 16,
+                                  color: expenseCategoryStyle(row.category).color,
+                                ),
+                                label: Text(expenseCategoryStyle(row.category).label),
+                                selected: _categoryFilter == row.category,
+                                onSelected: (_) => setState(() {
+                                  _categoryFilter = _categoryFilter == row.category
+                                      ? null
+                                      : row.category;
+                                }),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 12),
                   if (summary.recordedSettlements.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(top: 8, bottom: 8),
                       child: Material(
                         color: _warmSurfaceHighlight(context),
                         borderRadius: BorderRadius.circular(12),
@@ -464,40 +653,46 @@ class _TripMoneyPaneState extends State<TripMoneyPane> {
                     ),
                   if (provider.expenses.isEmpty)
                     const Text('No expenses yet. Log what you spent.')
+                  else if (_showMineOnly && scopedExpenses.isEmpty)
+                    const Text('You have no expenses on this trip yet.')
+                  else if (visibleExpenses.isEmpty)
+                    const Text('No expenses in this category.')
                   else
-                    ...provider.expenses.map((e) {
+                    ...visibleExpenses.map((e) {
                       final payer = e.payer;
                       final splitsLocked = summary.recordedSettlements.isNotEmpty;
                       final canDelete =
                           !splitsLocked && e.createdById == currentUserId;
-                      final isUnequal = e.splitMethod != 'EQUAL';
+                      final style = expenseCategoryStyle(e.category);
+                      final myShare = userShareMinor(e, currentUserId);
                       return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
                           onTap: () => _openExpenseDetail(summary, e),
-                          leading: ChatAvatar(
-                            radius: 20,
-                            avatarUrl: payer?.avatarUrl,
-                            username: payer?.username,
-                            name: payer?.name,
+                          leading: CircleAvatar(
+                            backgroundColor: style.color.withValues(alpha: 0.16),
+                            foregroundColor: style.color,
+                            child: Icon(style.icon, size: 20),
                           ),
                           title: Text(e.title),
                           subtitle: Text(
-                            '${categoryLabel(e.category)} · ${payer != null ? userPersonName(id: payer.id, username: payer.username, name: payer.name) : 'Someone'} paid · ${e.splitMethod == 'EQUAL' ? 'split ${e.shares.length} ways' : 'unequal'}',
+                            _showMineOnly
+                                ? '${style.label} · ${LocaleDates.monthDay(e.createdAt.toLocal())}'
+                                : '${style.label} · ${payer != null ? userPersonName(id: payer.id, username: payer.username, name: payer.name) : 'Someone'} paid · ${LocaleDates.monthDay(e.createdAt.toLocal())}',
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                formatMoneyMinor(e.amountMinor, currency: e.currency),
+                                formatMoneyMinor(
+                                  _showMineOnly && myShare != null ? myShare : e.amountMinor,
+                                  currency: e.currency,
+                                ),
                                 style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
-                              if (isUnequal)
-                                Icon(
-                                  Icons.chevron_right,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
                               if (canDelete)
                                 IconButton(
+                                  tooltip: 'Delete expense',
                                   icon: const Icon(Icons.delete_outline),
                                   onPressed: () async {
                                     final confirm = await showDialog<bool>(

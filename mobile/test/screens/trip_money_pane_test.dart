@@ -124,7 +124,19 @@ void main() {
 
     expect(find.text('Your projected expense'), findsOneWidget);
     expect(find.text('Everyone\'s projected expense'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Me (You)'),
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('trip-money-list')),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down,
+        ),
+      ),
+    );
     expect(find.text('Me (You)'), findsOneWidget);
+    await tester.drag(find.byKey(const Key('trip-money-list')), const Offset(0, -240));
+    await tester.pumpAndSettle();
     expect(find.text('Them'), findsWidgets);
     expect(find.textContaining('Paid'), findsWidgets);
     expect(find.textContaining('Settled'), findsWidgets);
@@ -196,6 +208,12 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Already paid'),
       200,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('trip-money-list')),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down,
+        ),
+      ),
     );
     expect(find.text('Already paid'), findsOneWidget);
     expect(find.textContaining('Them paid Me'), findsOneWidget);
@@ -204,7 +222,13 @@ void main() {
     expect(find.textContaining('tap for shares'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Splits are locked after a settlement is recorded.'),
-      200,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('trip-money-list')),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down,
+        ),
+      ),
     );
     expect(
       find.text('Splits are locked after a settlement is recorded.'),
