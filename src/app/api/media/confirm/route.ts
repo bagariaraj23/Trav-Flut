@@ -66,7 +66,7 @@ async function handler(request: AuthenticatedRequest) {
       request.user!.userId
     );
 
-    await CloudinaryService.cleanupOrphanedMedia(request.user!.userId);
+    void CloudinaryService.cleanupOrphanedMedia(request.user!.userId);
 
     return ok(media, "Media upload confirmed successfully");
   } catch (error: any) {

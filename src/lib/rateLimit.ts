@@ -259,13 +259,19 @@ export async function checkSlidingWindowRateLimit(
     // Use Redis Sorted Set for distributed sliding window
     try {
       timestamps = await withRedisDeadline(async () => {
-        await redis!.zremrangebyscore(key, 0, windowStart);
-        const current = await redis!.zcard(key);
-        const members = await redis!.zrange<string[]>(key, 0, -1);
+        const read = redis!.pipeline();
+        read.zremrangebyscore(key, 0, windowStart);
+        read.zcard(key);
+        read.zrange(key, 0, -1);
+        const readResults = await read.exec<[number, number, string[]]>();
+        const current = Number(readResults[1] ?? 0);
+        const members = Array.isArray(readResults[2]) ? readResults[2] : [];
         const windowTimestamps = members.map((m: string) => parseFloat(m));
         if (current < config.maxRequests) {
-          await redis!.zadd(key, { score: now, member: now.toString() });
-          await redis!.pexpire(key, config.windowMs + 60000);
+          const write = redis!.pipeline();
+          write.zadd(key, { score: now, member: now.toString() });
+          write.pexpire(key, config.windowMs + 60000);
+          await write.exec();
           windowTimestamps.push(now);
         }
         return windowTimestamps;
@@ -373,11 +379,16 @@ export async function checkRateLimit(
   if (redis && !isRedisCircuitOpen()) {
     try {
       count = await withRedisDeadline(async () => {
-        const result = await redis!.incr(key);
-        if (result === 1) {
+        const pipeline = redis!.pipeline();
+        pipeline.incr(key);
+        pipeline.pttl(key);
+        const results = await pipeline.exec<[number, number]>();
+        const nextCount = Number(results[0] ?? 0);
+        const ttlMs = Number(results[1] ?? -1);
+        if (nextCount === 1 || ttlMs < 0) {
           await redis!.pexpire(key, config.windowMs);
         }
-        return result;
+        return nextCount;
       });
     } catch (error) {
       console.warn(

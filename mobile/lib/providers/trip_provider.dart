@@ -405,25 +405,27 @@ class TripProvider extends ChangeNotifier {
   }
 
   // Add text entry
-  Future<bool> addTextEntry(String text, {String? tripId, List<String>? taggedUsernames}) async {
+  Future<bool> addTextEntry(String text, {String? tripId, List<String>? taggedUsernames, String? parentEntryId}) async {
     return await addThreadEntry(
         CreateThreadEntryRequest(
           type: ThreadEntryType.text,
           contentText: text,
           taggedUsernames: taggedUsernames,
+          parentEntryId: parentEntryId,
         ),
         tripId: tripId);
   }
 
   // Add media entry
   Future<bool> addMediaEntry(String mediaId,
-      {String? caption, String? tripId, List<String>? taggedUsernames}) async {
+      {String? caption, String? tripId, List<String>? taggedUsernames, String? parentEntryId}) async {
     return await addThreadEntry(
         CreateThreadEntryRequest(
           type: ThreadEntryType.media,
           mediaId: mediaId,
           contentText: caption,
           taggedUsernames: taggedUsernames,
+          parentEntryId: parentEntryId,
         ),
         tripId: tripId);
   }
@@ -436,6 +438,7 @@ class TripProvider extends ChangeNotifier {
     String? placeId,
     List<String>? taggedUserIds,
     List<String>? taggedUsernames,
+    String? parentEntryId,
   }) async {
     try {
       // Clear any previous errors
@@ -458,6 +461,7 @@ class TripProvider extends ChangeNotifier {
         placeId: placeId,
         taggedUserIds: taggedUserIds,
         taggedUsernames: taggedUsernames,
+        parentEntryId: parentEntryId,
       );
 
       final response = await _tripService.createThreadEntry(

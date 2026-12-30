@@ -330,13 +330,24 @@ export async function getExpenseSummary(params: {
   if (!trip) throw new NotFoundError("Trip not found");
   const memberIds = Array.from(assertTripMember(trip, actorId));
 
-  const users = await prisma.user.findMany({
-    where: { id: { in: memberIds } },
-    select: USER_PUBLIC_SELECT,
-  });
+  const [users, nets, recorded, pairwise] = await Promise.all([
+    prisma.user.findMany({
+      where: { id: { in: memberIds } },
+      select: USER_PUBLIC_SELECT,
+    }),
+    computeMemberNets(tripId, memberIds),
+    prisma.tripSettlement.findMany({
+      where: { tripId, status: TripSettlementStatus.PAID },
+      orderBy: { createdAt: "desc" },
+      include: {
+        fromUser: { select: USER_PUBLIC_SELECT },
+        toUser: { select: USER_PUBLIC_SELECT },
+      },
+    }),
+    computePairwise(tripId, actorId, memberIds),
+  ]);
   const userMap = new Map(users.map((u) => [u.id, u]));
 
-  const nets = await computeMemberNets(tripId, memberIds);
   if (!netsSumToZero(nets.values())) {
     console.error("[expense] net sum invariant failed", tripId);
   }
@@ -350,17 +361,6 @@ export async function getExpenseSummary(params: {
     ...t,
     canMarkPaid: t.toUserId === actorId,
   }));
-
-  const recorded = await prisma.tripSettlement.findMany({
-    where: { tripId, status: TripSettlementStatus.PAID },
-    orderBy: { createdAt: "desc" },
-    include: {
-      fromUser: { select: USER_PUBLIC_SELECT },
-      toUser: { select: USER_PUBLIC_SELECT },
-    },
-  });
-
-  const pairwise = await computePairwise(tripId, actorId, memberIds);
 
   return {
     currency: trip.expenseCurrency || DEFAULT_EXPENSE_CURRENCY,

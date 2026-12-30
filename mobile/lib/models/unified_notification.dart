@@ -32,6 +32,9 @@ class UnifiedNotificationItem {
   /// Optional thread entry target for in-thread highlight
   final String? threadEntryId;
 
+  /// Small preview of the liked or commented post / thread entry
+  final String? thumbnailUrl;
+
   const UnifiedNotificationItem({
     required this.type,
     required this.id,
@@ -49,6 +52,7 @@ class UnifiedNotificationItem {
     this.tripId,
     this.tripName,
     this.threadEntryId,
+    this.thumbnailUrl,
   });
 
   factory UnifiedNotificationItem.fromJson(Map<String, dynamic> json) {
@@ -71,6 +75,7 @@ class UnifiedNotificationItem {
       tripId: json['tripId'] as String?,
       tripName: json['tripName'] as String?,
       threadEntryId: json['threadEntryId'] as String?,
+      thumbnailUrl: json['thumbnailUrl'] as String?,
     );
   }
 
@@ -93,6 +98,7 @@ class UnifiedNotificationItem {
     String? tripId,
     String? tripName,
     String? threadEntryId,
+    String? thumbnailUrl,
   }) {
     return UnifiedNotificationItem(
       type: type ?? this.type,
@@ -111,6 +117,7 @@ class UnifiedNotificationItem {
       tripId: tripId ?? this.tripId,
       tripName: tripName ?? this.tripName,
       threadEntryId: threadEntryId ?? this.threadEntryId,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
     );
   }
 
@@ -133,6 +140,7 @@ class UnifiedNotificationItem {
       if (tripId != null) 'tripId': tripId,
       if (tripName != null) 'tripName': tripName,
       if (threadEntryId != null) 'threadEntryId': threadEntryId,
+      if (thumbnailUrl != null) 'thumbnailUrl': thumbnailUrl,
     };
   }
 

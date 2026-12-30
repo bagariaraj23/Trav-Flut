@@ -6,7 +6,6 @@ import 'package:tripthread/utils/map_place_label.dart';
 import 'package:tripthread/utils/locale_dates.dart';
 import 'package:tripthread/widgets/engagement/engagement_action_bar.dart';
 import 'package:tripthread/widgets/mention_text.dart';
-import 'package:tripthread/widgets/sheets/comment_bottom_sheet.dart';
 import 'package:tripthread/widgets/sheets/share_bottom_sheet.dart';
 
 class ThreadEntryCard extends StatelessWidget {
@@ -18,6 +17,8 @@ class ThreadEntryCard extends StatelessWidget {
   final VoidCallback onReply;
   final Widget? media;
   final Map<String, String> usernameToUserId;
+  final int replyCount;
+  final int depth;
 
   const ThreadEntryCard({
     super.key,
@@ -29,6 +30,8 @@ class ThreadEntryCard extends StatelessWidget {
     this.onOpenActions,
     this.media,
     this.usernameToUserId = const {},
+    this.replyCount = 0,
+    this.depth = 0,
   });
 
   @override
@@ -76,6 +79,29 @@ class ThreadEntryCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (entry.parentPreview != null) ...[
+                          Text(
+                            'Replying to ${entry.parentPreview!.authorName ?? 'an entry'}',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                          if ((entry.parentPreview!.contentText ?? '').isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2, bottom: 8),
+                              child: Text(
+                                entry.parentPreview!.contentText!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: 8),
+                        ],
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -253,19 +279,9 @@ class ThreadEntryCard extends StatelessWidget {
                           entityType: 'TRIP_THREAD_ENTRY',
                           entityId: entry.id,
                           likeCount: entry.likeCount,
-                          commentCount: entry.commentCount,
+                          commentCount: replyCount,
                           hasLiked: entry.hasLiked,
-                          onCommentTap: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (context) => CommentBottomSheet(
-                                entityType: 'TRIP_THREAD_ENTRY',
-                                entityId: entry.id,
-                              ),
-                            );
-                          },
+                          onCommentTap: onReply,
                           onShareTap: () {
                             showModalBottomSheet(
                               context: context,

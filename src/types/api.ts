@@ -160,6 +160,12 @@ export interface TripThreadEntryResponse {
   author: UserProfile;
   taggedUsers?: UserProfile[] | null;
   media?: MediaResponse | null;
+  parentEntryId?: string | null;
+  parentPreview?: {
+    id: string;
+    authorName: string | null;
+    contentText: string | null;
+  } | null;
 }
 
 /** Cursor-paginated GET /trips/:id/entries (newest page first; items ascending). */

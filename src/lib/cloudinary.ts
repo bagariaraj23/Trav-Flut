@@ -278,6 +278,7 @@ export class CloudinaryService {
             method: "GET",
             headers: { Range: "bytes=0-511" },
             cache: "no-store",
+            signal: AbortSignal.timeout(3000),
           });
           if (!res.ok && res.status >= 500) {
             throw new Error(`Cloudinary fetch error: ${res.status} ${res.statusText}`);
@@ -285,8 +286,8 @@ export class CloudinaryService {
           return res;
         },
         {
-          maxRetries: 2,
-          initialDelayMs: 500,
+          maxRetries: 1,
+          initialDelayMs: 150,
           retryIf: (error) => {
             // Retry on network errors and 5xx server errors
             if (error instanceof Error) {

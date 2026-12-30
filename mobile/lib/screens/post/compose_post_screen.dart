@@ -8,8 +8,9 @@ import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/services/media_service.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/user_facing_error.dart';
+import 'package:tripthread/widgets/media/photo_reorder_strip.dart';
+import 'package:tripthread/widgets/place_search_field.dart';
 import 'package:tripthread/widgets/sheets/map_picker_sheet_mobile.dart';
 
 /// A post that is not attached to a trip: caption, phone photos, optional place.
@@ -145,13 +146,11 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
     }
   }
 
-  void _reorderPhotos(int oldIndex, int newIndex) {
+  void _reorderPhotos(List<String> next) {
     setState(() {
-      // Flutter 3.38 still uses onReorder, which reports the drop index
-      // before the dragged item is removed.
-      if (newIndex > oldIndex) newIndex -= 1;
-      final item = _media.removeAt(oldIndex);
-      _media.insert(newIndex, item);
+      _media
+        ..clear()
+        ..addAll(next);
     });
   }
 
@@ -357,21 +356,18 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                PlaceSearchField(
                   controller: _location,
-                  decoration: InputDecoration(
-                    hintText: 'Location, if you want one',
-                    prefixIcon: const Icon(Icons.place_outlined),
-                    border: const OutlineInputBorder(),
-                    suffixIcon: _location.text.isNotEmpty || hasCoords
-                        ? IconButton(
-                            tooltip: 'Clear location',
-                            onPressed: _clearLocation,
-                            icon: const Icon(Icons.clear),
-                          )
-                        : null,
-                  ),
-                  onChanged: (_) => setState(() {}),
+                  hint: 'Search a place, if you want one',
+                  onPlaceSelected: (place) {
+                    setState(() {
+                      _location.text = place.name;
+                      _latitude = place.lat;
+                      _longitude = place.lng;
+                      _placeId = place.id;
+                    });
+                  },
+                  onCleared: _clearLocation,
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
@@ -419,76 +415,15 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
                   ],
                 ),
                 Text(
-                  '${_media.length}/12 photos. Drag to change the order. The first photo is the cover.',
+                  '${_media.length}/12 photos. Long-press a photo and drag it to change the order. The first photo is the cover.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
                 if (_media.isNotEmpty)
-                  SizedBox(
-                    height: 126,
-                    child: ReorderableListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      buildDefaultDragHandles: false,
-                      itemCount: _media.length,
-                      onReorder: _reorderPhotos,
-                      itemBuilder: (context, index) {
-                        final url = _media[index];
-                        return Padding(
-                          key: ValueKey(url),
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ReorderableDragStartListener(
-                            index: index,
-                            child: Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Image.network(
-                                    buildOptimizedImageUrl(url, width: 400),
-                                    width: 110,
-                                    height: 110,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                Positioned(
-                                  left: 6,
-                                  bottom: 6,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black54,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      '${index + 1}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: 4,
-                                  right: 4,
-                                  child: IconButton(
-                                    onPressed: () =>
-                                        setState(() => _media.removeAt(index)),
-                                    icon: const Icon(Icons.close, size: 18),
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: Colors.black54,
-                                      foregroundColor: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  PhotoReorderStrip(
+                    urls: List<String>.from(_media),
+                    onReorder: _reorderPhotos,
+                    onRemove: (index) => setState(() => _media.removeAt(index)),
                   ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),

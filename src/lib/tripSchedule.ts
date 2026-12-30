@@ -283,6 +283,13 @@ export async function syncViewerTripSchedule(userId: string): Promise<void> {
   await syncTripRecords(trips);
 }
 
+export async function syncLoadedTrip(trip: ScheduleTrip): Promise<boolean> {
+  if (trip.status === TripStatus.ENDED) return false;
+  if (!nextTripStatus(trip, new Date())) return false;
+  await syncTripRecords([trip]);
+  return true;
+}
+
 export async function syncTripById(tripId: string): Promise<void> {
   const trip = await prisma.trip.findUnique({
     where: { id: tripId },
@@ -295,6 +302,6 @@ export async function syncTripById(tripId: string): Promise<void> {
       userId: true,
     },
   });
-  if (!trip || trip.status === TripStatus.ENDED) return;
-  await syncTripRecords([trip]);
+  if (!trip) return;
+  await syncLoadedTrip(trip);
 }

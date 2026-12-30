@@ -6,7 +6,7 @@ import { withLogging, handleApiError } from "@/lib/middleware";
 import { enforcePresetRateLimit } from "@/lib/rateLimit";
 import { PerformanceMonitor } from "@/lib/monitoring";
 import { omitHiddenTripSpend } from "@/lib/tripSpendVisibility";
-import { syncTripById } from "@/lib/tripSchedule";
+import { syncLoadedTrip } from "@/lib/tripSchedule";
 import { blockEitherWay } from "@/lib/services/userSafety";
 
 // Get trip by ID
@@ -48,50 +48,50 @@ export async function GET(
       }
 
       const currentUserId = payload.userId;
-      await syncTripById(tripId);
 
-      // Get trip with full details
-      const trip = await prisma.trip.findUnique({
-        where: { id: tripId },
-        include: {
-          coverMedia: true,
-          startLocation: true,
-          endLocation: true,
-          user: {
-            select: {
-              id: true,
-              email: true,
-              username: true,
-              name: true,
-              avatarUrl: true,
-              bio: true,
-              isPrivate: true,
-              createdAt: true,
-              updatedAt: true,
-            },
+      const tripInclude = {
+        coverMedia: true,
+        startLocation: true,
+        endLocation: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            username: true,
+            name: true,
+            avatarUrl: true,
+            bio: true,
+            isPrivate: true,
+            createdAt: true,
+            updatedAt: true,
           },
-          participants: {
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  email: true,
-                  username: true,
-                  name: true,
-                  avatarUrl: true,
-                  bio: true,
-                  isPrivate: true,
-                  createdAt: true,
-                  updatedAt: true,
-                },
+        },
+        participants: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                email: true,
+                username: true,
+                name: true,
+                avatarUrl: true,
+                bio: true,
+                isPrivate: true,
+                createdAt: true,
+                updatedAt: true,
               },
             },
           },
-          finalPosts: {
-            where: { userId: currentUserId },
-            take: 1,
-          },
         },
+        finalPosts: {
+          where: { userId: currentUserId },
+          take: 1,
+        },
+      } as const;
+
+      let trip = await prisma.trip.findUnique({
+        where: { id: tripId },
+        include: tripInclude,
       });
 
       if (!trip) {
@@ -102,6 +102,22 @@ export async function GET(
           },
           { status: 404 }
         );
+      }
+
+      if (await syncLoadedTrip(trip)) {
+        trip = await prisma.trip.findUnique({
+          where: { id: tripId },
+          include: tripInclude,
+        });
+        if (!trip) {
+          return NextResponse.json<ApiResponse>(
+            {
+              success: false,
+              error: "Trip not found",
+            },
+            { status: 404 }
+          );
+        }
       }
 
       // Check if user has access to this trip

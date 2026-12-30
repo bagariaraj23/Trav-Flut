@@ -29,7 +29,6 @@ Widget _page(String name) => Stack(
         title: Text('$name with a very long title that has to be cut off'),
         actions: const [
           IconButton(onPressed: null, icon: Icon(Icons.add)),
-          TripNavSlot(),
         ],
       ),
     ),
@@ -38,7 +37,7 @@ Widget _page(String name) => Stack(
 );
 
 void main() {
-  testWidgets('rests in its slot, toggles both ways and can be dragged', (
+  testWidgets('overlays the app bar, toggles both ways and can be dragged', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -70,27 +69,23 @@ void main() {
 
     final button = around(Icons.timeline_rounded);
     expect(button, const Rect.fromLTWH(308, 28, 48, 48));
-    expect(button.overlaps(around(Icons.add)), isFalse);
     expect(
-      button.overlaps(tester.getRect(find.textContaining('Home'))),
-      isFalse,
+      tester.getRect(find.byIcon(Icons.add)).right,
+      greaterThan(300),
     );
 
     await tester.tap(find.byIcon(Icons.timeline_rounded));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Thread'), findsOneWidget);
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.home_rounded));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Home'), findsOneWidget);
+    expect(find.byIcon(Icons.timeline_rounded), findsOneWidget);
 
-    await tester.drag(
-      find.byIcon(Icons.timeline_rounded),
-      const Offset(-200, 300),
-    );
+    await tester.drag(find.byIcon(Icons.timeline_rounded), const Offset(-80, 120));
     await tester.pumpAndSettle();
     final moved = around(Icons.timeline_rounded);
-    expect(moved.left, lessThan(150));
-    expect(moved.top, greaterThan(250));
+    expect(moved.left, lessThan(button.left));
+    expect(moved.top, greaterThan(button.top));
   });
 }

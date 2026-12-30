@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/models/place.dart';
 
@@ -6,6 +7,7 @@ class PlaceSearchField extends StatefulWidget {
   final TextEditingController controller;
   final String? initialValue;
   final Function(Place) onPlaceSelected;
+  final VoidCallback? onCleared;
   final String label;
   final String hint;
   final PlaceType? placeType;
@@ -17,6 +19,7 @@ class PlaceSearchField extends StatefulWidget {
     required this.controller,
     this.initialValue,
     required this.onPlaceSelected,
+    this.onCleared,
     this.label = 'Location',
     this.hint = 'Search for a place...',
     this.placeType,
@@ -29,7 +32,6 @@ class PlaceSearchField extends StatefulWidget {
 }
 
 class _PlaceSearchFieldState extends State<PlaceSearchField> {
-  final _apiService = ApiService();
   List<Place> _suggestions = [];
   bool _isLoading = false;
   String _lastQuery = '';
@@ -53,7 +55,7 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
     });
 
     try {
-      final response = await _apiService.searchPlaces(
+      final response = await context.read<ApiService>().searchPlaces(
         query: query,
         lat: widget.latitude,
         lng: widget.longitude,
@@ -123,6 +125,8 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
                         icon: const Icon(Icons.clear),
                         onPressed: () {
                           fieldTextController.clear();
+                          widget.controller.clear();
+                          widget.onCleared?.call();
                           setState(() {
                             _suggestions = [];
                             _lastQuery = '';

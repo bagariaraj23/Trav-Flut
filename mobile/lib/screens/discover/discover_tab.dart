@@ -1,4 +1,3 @@
-import 'package:tripthread/widgets/floating_trip_nav_button.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -216,7 +215,7 @@ class _DiscoverTabState extends State<DiscoverTab> {
       appBar: AppBar(
         centerTitle: false,
         title: const Text('Discover'),
-        actions: const [TripNavSlot()],
+        actions: const [],
         elevation: 0,
       ),
       body: AppLayout.reading(

@@ -11,20 +11,6 @@ Offset? _savedBubblePosition;
 const double _buttonSize = 48.0;
 const double _edgeGap = 4.0;
 
-/// The empty space the button rests in by default. Put it last in the actions of
-/// any app bar the button floats over, so it covers no title or action.
-class TripNavSlot extends StatelessWidget {
-  const TripNavSlot({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final show = context.select<TripProvider, bool>(
-      (p) => p.hasOngoingTrip && p.currentTrip != null,
-    );
-    return SizedBox(width: show ? _buttonSize + _edgeGap : 0);
-  }
-}
-
 /// A floating bubble button when user has an ongoing trip.
 /// Draggable anywhere on screen; tap to navigate Home <-> Thread.
 class FloatingTripNavButton extends StatefulWidget {
