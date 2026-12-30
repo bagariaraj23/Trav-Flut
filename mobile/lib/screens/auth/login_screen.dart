@@ -420,7 +420,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (authProvider.error != null) {
                         authProvider.clearError();
                       }
-                      context.go('/forgot-password');
+                      context.push('/forgot-password');
                     },
                     child: const Text('Forgot Password?'),
                   ),
@@ -442,7 +442,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (authProvider.error != null) {
                           authProvider.clearError();
                         }
-                        context.go('/signup');
+                        context.push('/signup');
                       },
                       child: const Text('Sign Up'),
                     ),

@@ -16,6 +16,7 @@ import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/photo_reorder_strip.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/user_facing_error.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 
 class FinalPostEditScreen extends StatefulWidget {
   final String tripId;
@@ -199,13 +200,11 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/trip/${widget.tripId}/thread');
-            }
-          },
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/trip/${widget.tripId}',
+            fallbackExtra: null,
+          ),
         ),
         title: const Text('Final Post'),
         actions: [
@@ -755,11 +754,11 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
       return;
     }
     messenger.showSnackBar(const SnackBar(content: Text('Draft deleted')));
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/trip/${widget.tripId}/thread');
-    }
+    leaveRoute(
+      context,
+      fallback: '/trip/${widget.tripId}',
+      fallbackExtra: null,
+    );
   }
 
   Widget _buildBottomBar(

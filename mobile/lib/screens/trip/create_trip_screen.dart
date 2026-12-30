@@ -13,6 +13,7 @@ import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/widgets/place_autocomplete_field.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/device_timezone.dart';
 
@@ -294,14 +295,18 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        context.go('/home', extra: {'explicitHome': true});
+        leaveRoute(context);
       },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Plan a New Trip'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => leaveRoute(context),
+          ),
         ),
         body: AppLayout.reading(
           context: context,
