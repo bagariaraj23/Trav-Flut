@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tripthread/screens/settings/legal_copy.dart';
 import 'package:tripthread/utils/app_layout.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 
 class LegalHubScreen extends StatelessWidget {
   const LegalHubScreen({super.key});
@@ -13,13 +14,11 @@ class LegalHubScreen extends StatelessWidget {
         title: const Text('Terms and policy'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/settings');
-            }
-          },
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/settings',
+            fallbackExtra: null,
+          ),
         ),
       ),
       body: AppLayout.reading(
@@ -58,7 +57,17 @@ class LegalDocumentScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     if (document == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Terms and policy')),
+        appBar: AppBar(
+          title: const Text('Terms and policy'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => leaveRoute(
+              context,
+              fallback: '/legal',
+              fallbackExtra: null,
+            ),
+          ),
+        ),
         body: const Center(child: Text('That page is not available.')),
       );
     }
@@ -68,13 +77,11 @@ class LegalDocumentScreen extends StatelessWidget {
         title: Text(document.title),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/legal');
-            }
-          },
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/legal',
+            fallbackExtra: null,
+          ),
         ),
       ),
       body: AppLayout.reading(

@@ -7,6 +7,7 @@ import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/utils/validators.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
 import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
@@ -142,7 +143,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           : '/home';
 
       if (mounted) {
-        context.go(from);
+        leaveRoute(
+          context,
+          fallback: from.startsWith('/') ? from : '/home',
+          fallbackExtra: from == '/home' || !from.startsWith('/')
+              ? kExplicitHomeExtra
+              : null,
+        );
       }
     }
   }
@@ -150,28 +157,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
-        }
+        if (!didPop) leaveRoute(context);
       },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Edit Profile'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            },
+            onPressed: () => leaveRoute(context),
           ),
           actions: [
             Padding(

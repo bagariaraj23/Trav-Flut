@@ -6,6 +6,7 @@ import 'package:form_field_validator/form_field_validator.dart';
 import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/services/google_sign_in_service.dart';
 import 'package:tripthread/utils/app_layout.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/validators.dart';
 import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
@@ -65,8 +66,9 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     final spacing = AppLayout.authSpacing(context);
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
         SystemNavigator.pop();
       },
       child: Scaffold(
@@ -513,7 +515,11 @@ class _SignupScreenState extends State<SignupScreen> {
                           if (authProvider.error != null) {
                             authProvider.clearError();
                           }
-                          context.go('/login');
+                          leaveRoute(
+                            context,
+                            fallback: '/login',
+                            fallbackExtra: null,
+                          );
                         },
                         child: const Text('Sign In'),
                       ),

@@ -10,6 +10,7 @@ import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/user_display_labels.dart';
 import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/safety/safety_actions.dart';
@@ -239,10 +240,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     // Consumer2 listens to both Auth and User providers for state changes.
     return PopScope(
-      canPop: false,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        context.go('/home', extra: {'explicitHome': true});
+        leaveRoute(context);
       },
       child: Consumer3<AuthProvider, UserProvider, TripProvider>(
       builder: (context, authProvider, userProvider, tripProvider, child) {
@@ -256,8 +257,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         // Display a loading indicator only if the main user data is not yet available.
         if (userProvider.isLoading && user == null) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => leaveRoute(context),
+              ),
+            ),
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
 
@@ -271,7 +278,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         // Handle the case where the user could not be found.
         if (user == null) {
           return Scaffold(
-            appBar: AppBar(),
+            appBar: AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => leaveRoute(context),
+              ),
+            ),
             body: Center(child: Text(userProvider.error ?? 'User not found.')),
           );
         }
@@ -284,6 +296,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return Scaffold(
             appBar: AppBar(
               title: Text(user.username ?? 'Profile'),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => leaveRoute(context),
+              ),
               actions: _buildAppBarActions(
                 context,
                 user,

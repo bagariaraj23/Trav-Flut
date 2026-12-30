@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:go_router/go_router.dart';
 import 'package:form_field_validator/form_field_validator.dart';
 import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/tripthread_logo.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -41,7 +41,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         context,
         'If an account exists for this email, a reset link has been sent.',
       );
-      context.go('/login');
+      leaveRoute(context, fallback: '/login', fallbackExtra: null);
     } else if (mounted) {
       // Error is already handled by AuthProvider
       authProvider.markErrorAsShown();
@@ -57,7 +57,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         title: const Text('Forgot Password'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/login'),
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/login',
+            fallbackExtra: null,
+          ),
         ),
       ),
       body: AppLayout.authFormBody(
@@ -196,7 +200,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         if (authProvider.error != null) {
                           authProvider.clearError();
                         }
-                        context.go('/login');
+                        leaveRoute(
+                          context,
+                          fallback: '/login',
+                          fallbackExtra: null,
+                        );
                       },
                       child: const Text('Sign In'),
                     ),

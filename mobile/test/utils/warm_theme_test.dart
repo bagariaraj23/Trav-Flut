@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,14 @@ void main() {
     expect(theme.colorScheme.secondary, AppTheme.accent);
     expect(theme.colorScheme.onSecondary, Colors.white);
     expect(theme.appBarTheme.backgroundColor, AppTheme.cream);
+    expect(
+      theme.pageTransitionsTheme.builders[TargetPlatform.android],
+      isA<CupertinoPageTransitionsBuilder>(),
+    );
+    expect(
+      theme.pageTransitionsTheme.builders[TargetPlatform.iOS],
+      isA<CupertinoPageTransitionsBuilder>(),
+    );
   });
 
   test('brand washes follow the accent and stay ink-led in light mode', () {

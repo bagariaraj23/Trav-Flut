@@ -8,6 +8,7 @@ import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/services/media_service.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/user_facing_error.dart';
 import 'package:tripthread/widgets/media/photo_reorder_strip.dart';
 import 'package:tripthread/widgets/place_search_field.dart';
@@ -325,14 +326,18 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
   Widget build(BuildContext context) {
     final hasCoords = _latitude != null && _longitude != null;
     return PopScope(
-      canPop: _editing,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
-        if (didPop || _editing) return;
-        context.go('/home', extra: {'explicitHome': true});
+        if (didPop) return;
+        leaveRoute(context);
       },
       child: Scaffold(
       appBar: AppBar(
         title: Text(_editing ? 'Edit post' : 'New post'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => leaveRoute(context),
+        ),
         actions: [
           TextButton(
             onPressed: () => context.push('/drafts'),

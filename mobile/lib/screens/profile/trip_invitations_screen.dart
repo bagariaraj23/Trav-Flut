@@ -6,6 +6,7 @@ import 'package:tripthread/models/trip_join_request.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/app_layout.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
 
 class TripInvitationsScreen extends StatefulWidget {
@@ -50,28 +51,16 @@ class _TripInvitationsScreenState extends State<TripInvitationsScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
-        }
+        if (!didPop) leaveRoute(context);
       },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Trip Invitations'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            },
+            onPressed: () => leaveRoute(context),
           ),
         ),
       body: AppLayout.reading(

@@ -16,8 +16,14 @@ GoRouter _router({required String initialLocation}) {
     routes: [
       GoRoute(
         path: '/home',
-        builder: (context, state) => const Scaffold(
-          body: Text('Home feed'),
+        builder: (context, state) => Scaffold(
+          body: const Text('Home feed'),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () => context.push(
+              initialLocation == '/create-trip' ? '/create-trip' : '/compose',
+            ),
+            child: const Icon(Icons.add),
+          ),
         ),
       ),
       GoRoute(
@@ -64,33 +70,61 @@ Future<void> _pumpApp(
 }
 
 void main() {
-  testWidgets('new post has no back button and system back goes Home',
+  testWidgets('new post opened as the first page still returns Home',
       (tester) async {
     await _pumpApp(tester, initialLocation: '/compose');
 
     expect(find.text('New post'), findsOneWidget);
-    expect(find.byType(BackButton), findsNothing);
-    expect(find.byIcon(Icons.arrow_back), findsNothing);
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
 
-    await tester.binding.handlePopRoute();
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
 
     expect(find.text('Home feed'), findsOneWidget);
   });
 
-  testWidgets('plan a new trip has no close button and system back goes Home',
+  testWidgets('plan a new trip opened as the first page still returns Home',
       (tester) async {
     await _pumpApp(tester, initialLocation: '/create-trip');
 
     expect(find.text('Plan a New Trip'), findsWidgets);
-    expect(find.byType(BackButton), findsNothing);
-    expect(find.byIcon(Icons.arrow_back), findsNothing);
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
 
-    await tester.binding.handlePopRoute();
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
 
     expect(find.text('Home feed'), findsOneWidget);
+  });
+
+  testWidgets('new post back pops to the page that opened it', (tester) async {
+    await _pumpApp(tester, initialLocation: '/home');
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('New post'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home feed'), findsOneWidget);
+    expect(find.text('New post'), findsNothing);
+  });
+
+  testWidgets('plan a new trip back pops to the page that opened it',
+      (tester) async {
+    await _pumpApp(tester, initialLocation: '/home');
+
+    // Home FAB in this test opens compose unless the initial route is create-trip.
+    // Push create-trip from a dedicated home button by navigating after pump.
+    final router = GoRouter.of(tester.element(find.text('Home feed')));
+    router.push('/create-trip');
+    await tester.pumpAndSettle();
+    expect(find.text('Plan a New Trip'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home feed'), findsOneWidget);
+    expect(find.text('Plan a New Trip'), findsNothing);
   });
 }

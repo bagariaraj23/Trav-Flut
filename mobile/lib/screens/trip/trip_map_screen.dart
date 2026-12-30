@@ -10,6 +10,7 @@ import 'package:tripthread/providers/place_provider.dart';
 import 'package:tripthread/config/app_config.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 
 class TripMapScreen extends StatefulWidget {
   final String tripId;
@@ -157,14 +158,14 @@ class _TripMapScreenState extends State<TripMapScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
+          leaveRoute(
+            context,
+            fallback: '/trip/${widget.tripId}',
+            fallbackExtra: null,
+          );
         }
       },
       child: Scaffold(
@@ -172,13 +173,11 @@ class _TripMapScreenState extends State<TripMapScreen> {
           title: Text(widget.tripTitle),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            },
+            onPressed: () => leaveRoute(
+              context,
+              fallback: '/trip/${widget.tripId}',
+              fallbackExtra: null,
+            ),
           ),
           actions: [
             // Legend button
