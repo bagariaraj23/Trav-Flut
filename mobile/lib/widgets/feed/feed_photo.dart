@@ -125,7 +125,7 @@ class _FeedPhotoState extends State<FeedPhoto> {
           width: width,
           height: height,
           fit: BoxFit.contain,
-          fadeInDuration: const Duration(milliseconds: 120),
+          fadeInDuration: Duration.zero,
           placeholder: (_, _) => ColoredBox(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
           ),

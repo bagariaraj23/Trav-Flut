@@ -8,6 +8,7 @@ import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/models/comment.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/debouncer.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 
 class CommentComposer extends StatefulWidget {
   final String entityType;
@@ -423,13 +424,11 @@ class _CommentComposerState extends State<CommentComposer> {
                                         children: [
                                           CircleAvatar(
                                             radius: 16,
-                                            backgroundImage: (user.avatarUrl !=
-                                                        null &&
-                                                    user.avatarUrl!
-                                                        .trim()
-                                                        .isNotEmpty)
-                                                ? NetworkImage(user.avatarUrl!)
-                                                : null,
+                                            backgroundImage: avatarImageProvider(
+                                              context,
+                                              user.avatarUrl,
+                                              32,
+                                            ),
                                             child: (user.avatarUrl == null ||
                                                     user.avatarUrl!
                                                         .trim()

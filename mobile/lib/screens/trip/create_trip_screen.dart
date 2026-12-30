@@ -7,12 +7,12 @@ import 'package:tripthread/providers/trip_provider.dart';
 import 'package:tripthread/models/trip.dart';
 import 'package:tripthread/widgets/custom_text_field.dart';
 import 'package:tripthread/widgets/loading_button.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/local_file_image.dart';
 import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/widgets/place_autocomplete_field.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/device_timezone.dart';
 
@@ -390,20 +390,17 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: _selectedCoverMedia!.url.startsWith('http')
-                              ? Image.network(
-                                  buildOptimizedImageUrl(
-                                    _selectedCoverMedia!.url,
-                                    width: 1600,
-                                  ),
+                              ? AppNetworkImage(
+                                  url: _selectedCoverMedia!.url,
                                   height: 160,
                                   width: double.infinity,
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.contain,
                                 )
                               : LocalFileImage(
                                   path: _selectedCoverMedia!.url,
                                   height: 160,
                                   width: double.infinity,
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.contain,
                                 ),
                         ),
                         if (_isUploadingCover)

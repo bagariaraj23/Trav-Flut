@@ -7,8 +7,8 @@ import 'package:tripthread/providers/engagement_provider.dart';
 import 'package:tripthread/providers/feed_provider.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/services/trip_service.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
+import 'package:tripthread/widgets/feed/feed_photo.dart';
 import 'package:tripthread/widgets/engagement/engagement_action_bar.dart';
 import 'package:tripthread/widgets/mention_text.dart';
 import 'package:tripthread/widgets/sheets/comment_bottom_sheet.dart';
@@ -320,60 +320,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             ),
           ),
           if (post.curatedMedia.isNotEmpty)
-            SizedBox(
-              height: 300,
-              child: PageView.builder(
-                itemCount: post.curatedMedia.length,
-                itemBuilder: (context, index) {
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(
-                            alpha: Theme.of(context).brightness == Brightness.dark
-                                ? 0.06
-                                : 0.03,
-                          ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        buildOptimizedImageUrl(
-                          post.curatedMedia[index],
-                          width: 1600,
-                        ),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(
-                                  alpha:
-                                      Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? 0.06
-                                          : 0.03,
-                                ),
-                            child: Center(
-                              child: Icon(
-                                Icons.image_not_supported,
-                                size: 48,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  );
-                },
-              ),
+            FeedPhotoPager(
+              media: post.curatedMedia,
             ),
           Padding(
             padding: const EdgeInsets.all(16),

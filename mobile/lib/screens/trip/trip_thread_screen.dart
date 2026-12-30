@@ -20,7 +20,9 @@ import 'package:tripthread/widgets/thread/thread_entry_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tripthread/widgets/media/app_video.dart';
 import 'package:tripthread/widgets/media/media_gallery_viewer.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/local_file_image.dart';
+import 'package:tripthread/widgets/feed/feed_photo.dart';
 
 class TripThreadScreen extends StatefulWidget {
   final String tripId;
@@ -1330,9 +1332,11 @@ class _TripThreadScreenState extends State<TripThreadScreen>
                 leading: CircleAvatar(
                   radius: 16,
                   backgroundColor: Theme.of(context).colorScheme.primary,
-                  backgroundImage: user?.avatarUrl != null
-                      ? NetworkImage(user!.avatarUrl!)
-                      : null,
+                  backgroundImage: avatarImageProvider(
+                    context,
+                    user?.avatarUrl,
+                    32,
+                  ),
                   child: user?.avatarUrl == null
                       ? Text(
                           user?.name?.substring(0, 1).toUpperCase() ?? 'U',
@@ -1680,7 +1684,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
     final heroTag = 'trip-media-${entry.id}';
     final previewUrl = isVideo
         ? buildVideoThumbnailUrl(mediaUrl, maxWidth: 960)
-        : buildOptimizedImageUrl(mediaUrl, width: 1080);
+        : mediaUrl;
 
     return GestureDetector(
       onTap: () => _openMediaViewer(entry),
@@ -1691,78 +1695,80 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           borderRadius: BorderRadius.circular(12),
         ),
         clipBehavior: Clip.antiAlias,
-        child: AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Hero(
+        child: isVideo
+            ? AspectRatio(
+                aspectRatio: 16 / 9,
+                child: _threadMediaPreview(context, heroTag, previewUrl, isVideo),
+              )
+            : Hero(
                 tag: heroTag,
-                child: Image.network(
-                  previewUrl,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  gaplessPlayback: true,
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) return child;
-                    return ColoredBox(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
-                      child: const Center(child: CircularProgressIndicator()),
-                    );
-                  },
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(
-                        alpha: Theme.of(context).brightness == Brightness.dark
-                            ? 0.06
-                            : 0.03,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.broken_image,
-                            size: 48,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Failed to load media',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                child: FeedPhoto(
+                  url: mediaUrl,
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              if (isVideo)
-                Align(
-                  alignment: Alignment.center,
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.play_arrow_rounded,
-                      color: Colors.white,
-                      size: 48,
+      ),
+    );
+  }
+
+  Widget _threadMediaPreview(
+    BuildContext context,
+    String heroTag,
+    String previewUrl,
+    bool isVideo,
+  ) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Hero(
+          tag: heroTag,
+          child: AppNetworkImage(
+            url: previewUrl,
+            fit: BoxFit.contain,
+            alreadySizedUrl: true,
+            error: Container(
+              color: Theme.of(context).colorScheme.onSurface.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.06
+                    : 0.03,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.broken_image,
+                    size: 48,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Failed to load media',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
-      ),
+        if (isVideo)
+          Align(
+            alignment: Alignment.center,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.45),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.play_arrow_rounded,
+                color: Colors.white,
+                size: 48,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -1940,9 +1946,11 @@ class _TripThreadScreenState extends State<TripThreadScreen>
                     backgroundColor: AppTheme.avatarFallbackBackground(
                       Theme.of(context).brightness,
                     ),
-                    backgroundImage: user?.avatarUrl != null
-                        ? NetworkImage(user!.avatarUrl!)
-                        : null,
+                    backgroundImage: avatarImageProvider(
+                      context,
+                      user?.avatarUrl,
+                      32,
+                    ),
                     child: user?.avatarUrl == null
                         ? Text(
                             (user?.name?.trim().isNotEmpty == true
@@ -2821,10 +2829,12 @@ class _TripThreadScreenState extends State<TripThreadScreen>
     Widget content;
     if (media.type == MediaType.image) {
       final imageWidget = media.url.startsWith('http')
-          ? Image.network(
-              buildOptimizedImageUrl(media.url, width: 360, height: 360),
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
+          ? AppNetworkImage(
+              url: media.url,
+              width: 72,
+              height: 72,
+              fit: BoxFit.contain,
+              error: Container(
                 color: Theme.of(context).colorScheme.onSurface.withValues(
                   alpha: Theme.of(context).brightness == Brightness.dark
                       ? 0.18
@@ -2877,10 +2887,13 @@ class _TripThreadScreenState extends State<TripThreadScreen>
         );
       } else {
         content = media.url.startsWith('http')
-            ? Image.network(
-                buildVideoThumbnailUrl(media.url, maxWidth: 360),
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
+            ? AppNetworkImage(
+                url: buildVideoThumbnailUrl(media.url, maxWidth: 360),
+                width: 72,
+                height: 72,
+                fit: BoxFit.contain,
+                alreadySizedUrl: true,
+                error: Container(
                   color: Colors.black54,
                   child: const Center(
                     child: Icon(Icons.videocam, color: Colors.white, size: 32),

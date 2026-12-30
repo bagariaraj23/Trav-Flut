@@ -9,10 +9,10 @@ import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/services/trip_service.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/widgets/feed/final_post_template_picker.dart';
 import 'package:tripthread/widgets/media/media_seek.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/photo_reorder_strip.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/user_facing_error.dart';
@@ -283,9 +283,9 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
           if (coverUrl != null)
             AspectRatio(
               aspectRatio: 4 / 3,
-              child: Image.network(
-                buildOptimizedImageUrl(coverUrl, width: 1200),
-                fit: BoxFit.cover,
+              child: AppNetworkImage(
+                url: coverUrl,
+                fit: BoxFit.contain,
               ),
             )
           else
@@ -571,11 +571,11 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              buildOptimizedImageUrl(url, width: 400),
+                            child: AppNetworkImage(
+                              url: url,
                               width: 110,
                               height: 110,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                             ),
                           ),
                           if (isSelected && order >= 0)

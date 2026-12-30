@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tripthread/models/chat_conversation.dart';
 import 'package:tripthread/models/chat_media_item.dart';
 import 'package:tripthread/models/chat_message.dart';
@@ -21,6 +20,7 @@ import 'package:tripthread/utils/chat_navigation.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/avatar_utils.dart';
 import 'package:tripthread/utils/locale_dates.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 
 class ChatScreen extends StatefulWidget {
   final String conversationId;
@@ -629,12 +629,12 @@ class _ChatScreenState extends State<ChatScreen> {
                   radius: 18,
                   backgroundColor: avatarColor,
                   backgroundImage: (isGroup || isTrip)
-                      ? (conversation.avatarUrl != null && conversation.avatarUrl!.isNotEmpty
-                          ? CachedNetworkImageProvider(conversation.avatarUrl!)
-                          : null)
-                      : (other.isNotEmpty && other.first.avatarUrl != null
-                          ? CachedNetworkImageProvider(other.first.avatarUrl!)
-                          : null),
+                      ? avatarImageProvider(context, conversation.avatarUrl, 36)
+                      : avatarImageProvider(
+                          context,
+                          other.isNotEmpty ? other.first.avatarUrl : null,
+                          36,
+                        ),
                   child: (isGroup || isTrip)
                       ? (conversation.avatarUrl == null || conversation.avatarUrl!.isEmpty
                           ? Text(
@@ -998,9 +998,11 @@ class _ChatScreenState extends State<ChatScreen> {
                           CircleAvatar(
                             radius: 14,
                             backgroundColor: color,
-                            backgroundImage: user.avatarUrl != null
-                                ? CachedNetworkImageProvider(user.avatarUrl!)
-                                : null,
+                            backgroundImage: avatarImageProvider(
+                              context,
+                              user.avatarUrl,
+                              28,
+                            ),
                             child: user.avatarUrl == null
                                 ? Text(
                                     initials,
@@ -1314,11 +1316,9 @@ class _MessageBubble extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 4),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: CachedNetworkImage(
-                          imageUrl: buildOptimizedImageUrl(a.url, width: 800),
-                          fit: BoxFit.cover,
-                          maxWidthDiskCache: 400,
-                          maxHeightDiskCache: 400,
+                        child: AppNetworkImage(
+                          url: a.url,
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),
@@ -1349,11 +1349,12 @@ class _MessageBubble extends StatelessWidget {
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            CachedNetworkImage(
-                              imageUrl: buildVideoThumbnailUrl(a.url, maxWidth: 800),
-                              fit: BoxFit.cover,
+                            AppNetworkImage(
+                              url: buildVideoThumbnailUrl(a.url, maxWidth: 800),
+                              fit: BoxFit.contain,
                               width: double.infinity,
                               height: 200,
+                              alreadySizedUrl: true,
                             ),
                             const Icon(Icons.play_circle_outline, size: 48, color: Colors.white),
                           ],
@@ -1430,9 +1431,11 @@ class _MessageBubble extends StatelessWidget {
     final avatar = CircleAvatar(
       radius: 16,
       backgroundColor: avatarColor,
-      backgroundImage: message.sender.avatarUrl != null
-          ? CachedNetworkImageProvider(message.sender.avatarUrl!)
-          : null,
+      backgroundImage: avatarImageProvider(
+        context,
+        message.sender.avatarUrl,
+        32,
+      ),
       child: message.sender.avatarUrl == null
           ? Text(
               avatarInitial,

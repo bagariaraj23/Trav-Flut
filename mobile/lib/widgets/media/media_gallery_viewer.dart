@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/locale_dates.dart';
 import 'package:tripthread/widgets/media/app_video.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/media_seek.dart';
 
 class GalleryMedia {
@@ -94,10 +95,10 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
                   minScale: 0.8,
                   maxScale: 4,
                   child: Center(
-                    child: Image.network(
-                      buildOptimizedImageUrl(media.url, width: 1600),
+                    child: AppNetworkImage(
+                      url: media.url,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Icon(
+                      error: const Icon(
                         Icons.broken_image_outlined,
                         color: Colors.white70,
                         size: 64,
