@@ -494,7 +494,6 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
               );
             },
           ),
-          const TripNavSlot(),
         ],
       ),
       body: Consumer<FeedProvider>(
@@ -1013,7 +1012,6 @@ class _TripsTabState extends State<TripsTab> {
               );
             },
           ),
-          const TripNavSlot(),
         ],
       ),
       body: SafeArea(
@@ -1546,7 +1544,6 @@ class ProfileTab extends StatelessWidget {
                 icon: const Icon(Icons.logout),
                 onPressed: () => showLogoutDialog(context),
               ),
-              const TripNavSlot(),
             ],
           ),
           body: SingleChildScrollView(

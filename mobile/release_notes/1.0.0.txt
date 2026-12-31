@@ -1,4 +1,4 @@
-TripThrd 1.0.0 (7)
+TripThrd 1.0.0 (8)
 
 Short description
 Travel journal for trips with friends: shared thread, maps, costs, and recaps.

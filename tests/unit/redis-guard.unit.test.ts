@@ -10,11 +10,15 @@ describe("redis circuit breaker", () => {
     resetRedisCircuitForTests();
   });
 
-  it("opens after a timed-out Redis call and fails the next call immediately", async () => {
+  it("opens after two timed-out Redis calls and fails the next call immediately", async () => {
     await expect(
       withRedisDeadline(() => new Promise(() => {}))
     ).rejects.toThrow(/redis_timeout/);
+    expect(isRedisCircuitOpen()).toBe(false);
 
+    await expect(
+      withRedisDeadline(() => new Promise(() => {}))
+    ).rejects.toThrow(/redis_timeout/);
     expect(isRedisCircuitOpen()).toBe(true);
 
     const started = Date.now();

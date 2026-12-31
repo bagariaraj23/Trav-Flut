@@ -296,12 +296,16 @@ model TripThreadEntry {
   // Canonical place link for location entries
   placeId        String?
   place          Place?          @relation(fields: [placeId], references: [id])
+  parentEntryId  String?
+  parent         TripThreadEntry?  @relation("ThreadReplies", fields: [parentEntryId], references: [id], onDelete: Cascade)
+  replies        TripThreadEntry[] @relation("ThreadReplies")
 
   // Shares
   placeShares PlaceShare[]
 
   @@index([tripId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([authorId, createdAt(sort: Desc)])
+  @@index([parentEntryId])
   @@map("trip_thread_entries")
 }
 

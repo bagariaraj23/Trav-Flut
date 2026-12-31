@@ -4,8 +4,10 @@ import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/location_service.dart';
 
 class PlacesService {
-  final _api = ApiService();
+  final ApiService _api;
   final _locationService = LocationService();
+
+  PlacesService({ApiService? api}) : _api = api ?? ApiService();
 
   Future<List<Place>> searchPlaces(String query, {int limit = 10}) async {
     try {

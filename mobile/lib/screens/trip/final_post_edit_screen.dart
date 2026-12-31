@@ -13,8 +13,10 @@ import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/widgets/feed/final_post_template_picker.dart';
 import 'package:tripthread/widgets/media/media_seek.dart';
+import 'package:tripthread/widgets/media/photo_reorder_strip.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/user_facing_error.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 
 class FinalPostEditScreen extends StatefulWidget {
   final String tripId;
@@ -163,13 +165,11 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/trip/${widget.tripId}/thread');
-            }
-          },
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/trip/${widget.tripId}',
+            fallbackExtra: null,
+          ),
         ),
         title: const Text('Final Post'),
         actions: [
@@ -497,7 +497,7 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
               child: Text(
                 locked
                     ? 'Only you can change the photos on your final post.'
-                    : 'Pick photos already on this trip, or add one from your phone. A photo has to be yours, or already on the trip.',
+                    : 'Pick photos already on this trip, or add one from your phone. Long-press a selected photo and drag it to change the order. The first photo is the cover.',
                 style: Theme.of(context)
                     .textTheme
                     .bodySmall
@@ -529,6 +529,13 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
                     ),
                 ],
               ),
+            if (!locked && draft.curatedMedia.isNotEmpty) ...[
+              PhotoReorderStrip(
+                urls: List<String>.from(draft.curatedMedia),
+                onReorder: provider.setCuratedMedia,
+              ),
+              const SizedBox(height: 12),
+            ],
             if (mediaItems.isEmpty)
               const Text('Photos from this trip show up here.')
             else
@@ -710,11 +717,11 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
       return;
     }
     messenger.showSnackBar(const SnackBar(content: Text('Draft deleted')));
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/trip/${widget.tripId}/thread');
-    }
+    leaveRoute(
+      context,
+      fallback: '/trip/${widget.tripId}',
+      fallbackExtra: null,
+    );
   }
 
   Widget _buildBottomBar(

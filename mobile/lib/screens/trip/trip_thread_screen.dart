@@ -575,6 +575,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
               taggedUsernames: taggedUsernames.isNotEmpty
                   ? taggedUsernames
                   : null,
+              parentEntryId: _replyingToEntry?.id,
             );
             if (success) {
               _textController.clear();
@@ -602,6 +603,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
               contentText: text.isNotEmpty ? text : null,
               placeId: _selectedPlace!.id,
               taggedUsernames: usernamesToSend,
+              parentEntryId: _replyingToEntry?.id,
             );
             if (!mounted) return;
             if (success) {
@@ -980,6 +982,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
       caption: caption,
       tripId: widget.tripId,
       taggedUsernames: taggedUsernames,
+      parentEntryId: _replyingToEntry?.id,
     );
 
     if (!success) {
@@ -1087,7 +1090,6 @@ class _TripThreadScreenState extends State<TripThreadScreen>
                       );
                     },
                   ),
-                const TripNavSlot(),
               ],
             ),
             body: GestureDetector(
@@ -1559,7 +1561,12 @@ class _TripThreadScreenState extends State<TripThreadScreen>
     }
   }
 
-  Widget _buildThreadEntry(TripThreadEntry entry, {required bool isLast}) {
+  Widget _buildThreadEntry(
+    TripThreadEntry entry, {
+    required bool isLast,
+    int depth = 0,
+    int replyCount = 0,
+  }) {
     GlobalKey? highlightKey;
     final hid = widget.highlightEntryId;
     if (hid != null && hid.isNotEmpty && hid == entry.id) {
@@ -1569,19 +1576,70 @@ class _TripThreadScreenState extends State<TripThreadScreen>
     final card = ThreadEntryCard(
       entry: entry,
       isLast: isLast,
-      showRail: AppLayout.showThreadRail(context),
+      showRail: AppLayout.showThreadRail(context) && depth == 0,
       canModerate: _trip?.status == TripStatus.ongoing &&
           _canModerateThreadEntry(entry),
       onOpenActions: () => _showThreadEntryActions(entry),
       onReply: () => _startReplyToEntry(entry),
       usernameToUserId: _usernameToUserIdFromTagged(entry.taggedUsers),
       media: entry.type == ThreadEntryType.media ? _buildMediaPreview(entry) : null,
+      replyCount: replyCount,
+      depth: depth,
     );
 
+    final nested = depth == 0
+        ? card
+        : Padding(
+            padding: EdgeInsets.only(left: 18.0 * depth.clamp(1, 4)),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                    width: 2,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: card,
+              ),
+            ),
+          );
+
     if (highlightKey != null) {
-      return KeyedSubtree(key: highlightKey, child: card);
+      return KeyedSubtree(key: highlightKey, child: nested);
     }
-    return card;
+    return nested;
+  }
+
+  List<({TripThreadEntry entry, int depth, int replyCount})> _threadedEntries(
+    List<TripThreadEntry> entries,
+  ) {
+    final ids = entries.map((e) => e.id).toSet();
+    final children = <String, List<TripThreadEntry>>{};
+    final roots = <TripThreadEntry>[];
+    for (final entry in entries) {
+      final parentId = entry.parentEntryId;
+      if (parentId != null && ids.contains(parentId)) {
+        children.putIfAbsent(parentId, () => []).add(entry);
+      } else {
+        roots.add(entry);
+      }
+    }
+    final out = <({TripThreadEntry entry, int depth, int replyCount})>[];
+    void walk(TripThreadEntry entry, int depth) {
+      final kids = children[entry.id] ?? const <TripThreadEntry>[];
+      out.add((entry: entry, depth: depth, replyCount: kids.length));
+      for (final kid in kids) {
+        walk(kid, depth + 1);
+      }
+    }
+
+    for (final root in roots) {
+      walk(root, 0);
+    }
+    return out;
   }
 
   Widget _buildMediaPreview(TripThreadEntry entry) {
@@ -1834,16 +1892,20 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           );
         }
 
+        final threaded = _threadedEntries(entries);
         return AppLayout.reading(
           context: context,
           child: ListView.builder(
             controller: _scrollController,
             padding: const EdgeInsets.all(16),
-            itemCount: entries.length,
+            itemCount: threaded.length,
             itemBuilder: (context, index) {
+              final row = threaded[index];
               return _buildThreadEntry(
-                entries[index],
-                isLast: index == entries.length - 1,
+                row.entry,
+                isLast: index == threaded.length - 1,
+                depth: row.depth,
+                replyCount: row.replyCount,
               );
             },
           ),

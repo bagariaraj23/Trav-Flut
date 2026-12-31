@@ -178,6 +178,12 @@ TripThreadEntry _$TripThreadEntryFromJson(Map<String, dynamic> json) =>
       likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
       commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
       hasLiked: json['hasLiked'] as bool? ?? false,
+      parentEntryId: json['parentEntryId'] as String?,
+      parentPreview: json['parentPreview'] == null
+          ? null
+          : ThreadEntryParentPreview.fromJson(
+              json['parentPreview'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$TripThreadEntryToJson(TripThreadEntry instance) =>
@@ -199,12 +205,30 @@ Map<String, dynamic> _$TripThreadEntryToJson(TripThreadEntry instance) =>
       'likeCount': instance.likeCount,
       'commentCount': instance.commentCount,
       'hasLiked': instance.hasLiked,
+      'parentEntryId': instance.parentEntryId,
+      'parentPreview': instance.parentPreview,
     };
 
 const _$ThreadEntryTypeEnumMap = {
   ThreadEntryType.text: 'TEXT',
   ThreadEntryType.media: 'MEDIA',
   ThreadEntryType.location: 'LOCATION',
+};
+
+ThreadEntryParentPreview _$ThreadEntryParentPreviewFromJson(
+  Map<String, dynamic> json,
+) => ThreadEntryParentPreview(
+  id: json['id'] as String,
+  authorName: json['authorName'] as String?,
+  contentText: json['contentText'] as String?,
+);
+
+Map<String, dynamic> _$ThreadEntryParentPreviewToJson(
+  ThreadEntryParentPreview instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'authorName': instance.authorName,
+  'contentText': instance.contentText,
 };
 
 FeedThreadPreviewItem _$FeedThreadPreviewItemFromJson(
@@ -452,6 +476,7 @@ CreateThreadEntryRequest _$CreateThreadEntryRequestFromJson(
   taggedUsernames: (json['taggedUsernames'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  parentEntryId: json['parentEntryId'] as String?,
 );
 
 Map<String, dynamic> _$CreateThreadEntryRequestToJson(
@@ -465,6 +490,7 @@ Map<String, dynamic> _$CreateThreadEntryRequestToJson(
   'placeId': instance.placeId,
   'taggedUserIds': instance.taggedUserIds,
   'taggedUsernames': instance.taggedUsernames,
+  'parentEntryId': instance.parentEntryId,
 };
 
 TripConflictInfo _$TripConflictInfoFromJson(

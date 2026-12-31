@@ -188,6 +188,8 @@ class TripThreadEntry {
   final int commentCount;
   @JsonKey(defaultValue: false)
   final bool hasLiked;
+  final String? parentEntryId;
+  final ThreadEntryParentPreview? parentPreview;
 
   const TripThreadEntry({
     required this.id,
@@ -207,11 +209,30 @@ class TripThreadEntry {
     this.likeCount = 0,
     this.commentCount = 0,
     this.hasLiked = false,
+    this.parentEntryId,
+    this.parentPreview,
   });
 
   factory TripThreadEntry.fromJson(Map<String, dynamic> json) =>
       _$TripThreadEntryFromJson(json);
   Map<String, dynamic> toJson() => _$TripThreadEntryToJson(this);
+}
+
+@JsonSerializable()
+class ThreadEntryParentPreview {
+  final String id;
+  final String? authorName;
+  final String? contentText;
+
+  const ThreadEntryParentPreview({
+    required this.id,
+    this.authorName,
+    this.contentText,
+  });
+
+  factory ThreadEntryParentPreview.fromJson(Map<String, dynamic> json) =>
+      _$ThreadEntryParentPreviewFromJson(json);
+  Map<String, dynamic> toJson() => _$ThreadEntryParentPreviewToJson(this);
 }
 
 enum FinalPostTemplateChoice {
@@ -586,6 +607,7 @@ class CreateThreadEntryRequest {
   final String? placeId;
   final List<String>? taggedUserIds;
   final List<String>? taggedUsernames;
+  final String? parentEntryId;
 
   const CreateThreadEntryRequest({
     required this.type,
@@ -596,6 +618,7 @@ class CreateThreadEntryRequest {
     this.placeId,
     this.taggedUserIds,
     this.taggedUsernames,
+    this.parentEntryId,
   });
 
   factory CreateThreadEntryRequest.fromJson(Map<String, dynamic> json) =>

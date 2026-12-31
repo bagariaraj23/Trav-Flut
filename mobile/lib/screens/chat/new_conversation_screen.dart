@@ -5,6 +5,7 @@ import 'package:tripthread/models/user.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/chat_navigation.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
 import 'package:tripthread/providers/chat_provider.dart';
 import 'package:tripthread/providers/auth_provider.dart';
@@ -141,7 +142,11 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
         title: Text(_groupMode ? 'New group' : 'New chat'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () => leaveRoute(
+            context,
+            fallback: '/chat',
+            fallbackExtra: null,
+          ),
         ),
         actions: [
           IconButton(

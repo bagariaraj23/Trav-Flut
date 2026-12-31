@@ -238,17 +238,23 @@ class AppConfig {
 
   // Initialize - loads .env file
   static Future<void> initialize() async {
-    try {
-      await dotenv.load(fileName: '.env');
-      _isInitialized = true;
-      if (kDebugMode) {
-        debugPrint('[AppConfig] Loaded .env file successfully');
-      }
-    } catch (e) {
+    // Release web is built with --dart-define. Fetching assets/.env would
+    // expose those values on the public origin.
+    if (kIsWeb && kReleaseMode) {
       _isInitialized = false;
-      if (kDebugMode) {
-        debugPrint('[AppConfig] Failed to load .env file: $e');
-        debugPrint('[AppConfig] Using dart-define or default values');
+    } else {
+      try {
+        await dotenv.load(fileName: '.env');
+        _isInitialized = true;
+        if (kDebugMode) {
+          debugPrint('[AppConfig] Loaded .env file successfully');
+        }
+      } catch (e) {
+        _isInitialized = false;
+        if (kDebugMode) {
+          debugPrint('[AppConfig] Failed to load .env file: $e');
+          debugPrint('[AppConfig] Using dart-define or default values');
+        }
       }
     }
     

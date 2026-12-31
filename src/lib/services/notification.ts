@@ -52,6 +52,8 @@ export type UnifiedNotificationItem = {
   tripId?: string
   /** For thread navigation highlight */
   threadEntryId?: string
+  /** Small preview of the liked or commented post / thread entry */
+  thumbnailUrl?: string
 }
 
 type CursorSource = 'FOLLOW_REQUEST' | 'NOTIFICATION'
@@ -314,8 +316,69 @@ export async function getMergedNotifications(
   const nextCursor =
     pageItems.length > 0 ? encodeCursor(pageItems[pageItems.length - 1]) : undefined
   const items: UnifiedNotificationItem[] = pageItems.map(({ _cursorSource, ...rest }) => rest)
+  await attachNotificationThumbnails(items)
 
   return { items, hasMore, nextCursor }
+}
+
+async function attachNotificationThumbnails(
+  items: UnifiedNotificationItem[]
+): Promise<void> {
+  const finalPostIds = new Set<string>()
+  const userPostIds = new Set<string>()
+  const threadEntryIds = new Set<string>()
+
+  for (const item of items) {
+    const entityType = item.postEntityType ?? item.entityType
+    const entityId = item.postEntityId ?? item.entityId
+    if (!entityType || !entityId) continue
+    if (entityType === "TRIP_FINAL_POST") finalPostIds.add(entityId)
+    else if (entityType === "USER_POST") userPostIds.add(entityId)
+    else if (entityType === "TRIP_THREAD_ENTRY") threadEntryIds.add(entityId)
+  }
+
+  const [finalPosts, userPosts, threadEntries] = await Promise.all([
+    finalPostIds.size
+      ? prisma.tripFinalPost.findMany({
+          where: { id: { in: [...finalPostIds] } },
+          select: { id: true, coverMediaUrl: true, curatedMedia: true },
+        })
+      : Promise.resolve([]),
+    userPostIds.size
+      ? prisma.userPost.findMany({
+          where: { id: { in: [...userPostIds] } },
+          select: { id: true, media: true },
+        })
+      : Promise.resolve([]),
+    threadEntryIds.size
+      ? prisma.tripThreadEntry.findMany({
+          where: { id: { in: [...threadEntryIds] } },
+          select: { id: true, media: { select: { url: true } } },
+        })
+      : Promise.resolve([]),
+  ])
+
+  const thumbs = new Map<string, string>()
+  for (const post of finalPosts) {
+    const url = post.coverMediaUrl || post.curatedMedia[0]
+    if (url) thumbs.set(`TRIP_FINAL_POST:${post.id}`, url)
+  }
+  for (const post of userPosts) {
+    const url = post.media[0]
+    if (url) thumbs.set(`USER_POST:${post.id}`, url)
+  }
+  for (const entry of threadEntries) {
+    const url = entry.media?.url
+    if (url) thumbs.set(`TRIP_THREAD_ENTRY:${entry.id}`, url)
+  }
+
+  for (const item of items) {
+    const entityType = item.postEntityType ?? item.entityType
+    const entityId = item.postEntityId ?? item.entityId
+    if (!entityType || !entityId) continue
+    const url = thumbs.get(`${entityType}:${entityId}`)
+    if (url) item.thumbnailUrl = url
+  }
 }
 
 /**

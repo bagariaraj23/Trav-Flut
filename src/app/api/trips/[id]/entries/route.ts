@@ -51,6 +51,13 @@ const THREAD_ENTRY_LIST_INCLUDE = {
   },
   media: true,
   place: true,
+  parent: {
+    select: {
+      id: true,
+      contentText: true,
+      author: { select: { name: true, username: true } },
+    },
+  },
 } as const;
 
 type ThreadEntryListRow = Prisma.TripThreadEntryGetPayload<{
@@ -115,6 +122,14 @@ function mapThreadEntryRowsToResponse(
       : undefined,
     place: entry.place
       ? (serializePlace(entry.place) as PlaceResponse)
+      : null,
+    parentEntryId: entry.parentEntryId,
+    parentPreview: entry.parent
+      ? {
+          id: entry.parent.id,
+          authorName: entry.parent.author.name ?? entry.parent.author.username,
+          contentText: entry.parent.contentText,
+        }
       : null,
   }));
 }
@@ -236,6 +251,20 @@ export async function POST(
       );
     }
 
+    let parentEntry: { id: string; authorId: string; tripId: string } | null = null;
+    if (validatedData.parentEntryId) {
+      parentEntry = await prisma.tripThreadEntry.findUnique({
+        where: { id: validatedData.parentEntryId },
+        select: { id: true, authorId: true, tripId: true },
+      });
+      if (!parentEntry || parentEntry.tripId !== tripId) {
+        return NextResponse.json<ApiResponse>(
+          { success: false, error: "That thread entry was not found" },
+          { status: 400 }
+        );
+      }
+    }
+
     if (validatedData.type === "MEDIA" && !validatedData.mediaId) {
       return NextResponse.json<ApiResponse>(
         {
@@ -327,6 +356,7 @@ export async function POST(
             ? JSON.stringify(validatedData.gpsCoordinates)
             : undefined,
           placeId: validatedData.placeId ?? undefined,
+          parentEntryId: parentEntry?.id,
         },
         include: {
           author: {
@@ -447,6 +477,13 @@ export async function POST(
         },
         media: true,
         place: true,
+        parent: {
+          select: {
+            id: true,
+            contentText: true,
+            author: { select: { name: true, username: true } },
+          },
+        },
       },
     });
 
@@ -483,7 +520,36 @@ export async function POST(
       place: completeEntry!.place
         ? (serializePlace(completeEntry!.place) as PlaceResponse)
         : null,
+      parentEntryId: completeEntry!.parentEntryId,
+      parentPreview: completeEntry!.parent
+        ? {
+            id: completeEntry!.parent.id,
+            authorName:
+              completeEntry!.parent.author.name ??
+              completeEntry!.parent.author.username,
+            contentText: completeEntry!.parent.contentText,
+          }
+        : null,
     };
+
+    if (parentEntry && parentEntry.authorId !== userId) {
+      void createNotification({
+        type: "COMMENT",
+        actorId: userId,
+        recipientId: parentEntry.authorId,
+        entityType: "TRIP_THREAD_ENTRY",
+        entityId: parentEntry.id,
+        metadata: {
+          tripId,
+          threadEntryId: createdEntry.id,
+          postEntityType: "TRIP_THREAD_ENTRY",
+          postEntityId: parentEntry.id,
+          contentPreview: validatedData.contentText ?? undefined,
+        },
+      }).catch((err) => {
+        console.error("[Notification] Failed to create thread reply notification:", err);
+      });
+    }
 
     return NextResponse.json<ApiResponse<TripThreadEntryResponse>>(
       {

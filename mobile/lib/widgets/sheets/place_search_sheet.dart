@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:tripthread/models/place.dart';
+import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/services/places_service.dart';
 import 'package:tripthread/utils/debouncer.dart';
 import 'package:tripthread/utils/place_search_cache.dart';
@@ -17,7 +19,7 @@ class PlaceSearchSheet extends StatefulWidget {
 class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
   final _searchController = TextEditingController();
   final _debouncer = Debouncer();
-  final _placesService = PlacesService();
+  PlacesService? _placesService;
 
   List<Place> _searchResults = [];
   bool _isLoading = false;
@@ -27,6 +29,12 @@ class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _placesService ??= PlacesService(api: context.read<ApiService>());
   }
 
   @override
@@ -63,7 +71,7 @@ class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
       setState(() => _isLoading = true);
 
       try {
-        final results = await _placesService.searchPlaces(query);
+        final results = await _placesService!.searchPlaces(query);
         if (mounted) {
           setState(() {
             _searchResults = results;

@@ -9,6 +9,7 @@ import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/user_display_labels.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
 import 'package:tripthread/widgets/safety/safety_actions.dart';
@@ -629,14 +630,14 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/trip/${widget.tripId}/thread');
-          }
+          leaveRoute(
+            context,
+            fallback: '/trip/${widget.tripId}',
+            fallbackExtra: null,
+          );
         }
       },
       child: Scaffold(
@@ -645,13 +646,11 @@ class _TripParticipantsScreenState extends State<TripParticipantsScreen> {
           title: const Text('Manage Participants'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/trip/${widget.tripId}/thread');
-              }
-            },
+            onPressed: () => leaveRoute(
+              context,
+              fallback: '/trip/${widget.tripId}',
+              fallbackExtra: null,
+            ),
           ),
           actions: [
             if (_canLeaveTrip())

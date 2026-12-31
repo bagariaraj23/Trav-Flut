@@ -21,13 +21,13 @@ ARG SHARE_LINK_BASE_URL=http://localhost:8080
 ARG MAPBOX_ACCESS_TOKEN=
 ARG GOOGLE_CLIENT_ID=
 
-# pubspec.yaml bundles .env. AppConfig prefers that file over dart-define.
+# Release web reads dart-define only. Do not bake secrets into a served .env asset.
 RUN printf '%s\n' \
-  "API_BASE_URL=${API_BASE_URL}" \
-  "SHARE_LINK_BASE_URL=${SHARE_LINK_BASE_URL}" \
+  "API_BASE_URL=" \
+  "SHARE_LINK_BASE_URL=" \
   "ENVIRONMENT=development" \
-  "MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}" \
-  "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}" \
+  "MAPBOX_ACCESS_TOKEN=" \
+  "GOOGLE_CLIENT_ID=" \
   > .env
 
 RUN flutter build web --release --pwa-strategy=none --no-wasm-dry-run \
@@ -35,7 +35,8 @@ RUN flutter build web --release --pwa-strategy=none --no-wasm-dry-run \
   --dart-define=SHARE_LINK_BASE_URL="${SHARE_LINK_BASE_URL}" \
   --dart-define=ENVIRONMENT=development \
   --dart-define=MAPBOX_ACCESS_TOKEN="${MAPBOX_ACCESS_TOKEN}" \
-  --dart-define=GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID}"
+  --dart-define=GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID}" \
+  && rm -f build/web/assets/.env build/web/assets/assets/.env
 
 FROM nginx:1.27-alpine
 

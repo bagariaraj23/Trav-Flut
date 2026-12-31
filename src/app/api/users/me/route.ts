@@ -16,37 +16,26 @@ export async function GET(request: NextRequest) {
         const endTimer = PerformanceMonitor.getInstance().startTimer("get_user_profile");
         try {
           const currentUserId = authenticatedReq.user!.userId;
-          console.log(`[API] GET /users/me - User: ${currentUserId}`);
 
-          // Get current user with profile details and oauthAccounts for profileComplete
-          const [user, passwordRows] = await Promise.all([
-            prisma.user.findUnique({
-              where: { id: currentUserId },
-              select: {
-                id: true,
-                email: true,
-                username: true,
-                name: true,
-                avatarUrl: true,
-                bio: true,
-                isPrivate: true,
-                createdAt: true,
-                updatedAt: true,
-                oauthAccounts: { select: { id: true, provider: true } },
-              },
-            }),
-            prisma.$queryRaw<Array<{ hasPassword: boolean }>>`
-              SELECT ("password" IS NOT NULL) AS "hasPassword"
-              FROM "users"
-              WHERE id = ${currentUserId}
-            `,
-          ]);
-          const hasPassword = passwordRows[0]?.hasPassword === true;
+          const user = await prisma.user.findUnique({
+            where: { id: currentUserId },
+            select: {
+              id: true,
+              email: true,
+              username: true,
+              name: true,
+              password: true,
+              avatarUrl: true,
+              bio: true,
+              isPrivate: true,
+              createdAt: true,
+              updatedAt: true,
+              oauthAccounts: { select: { id: true, provider: true } },
+            },
+          });
+          const hasPassword = user?.password != null;
 
           if (!user) {
-            console.error(
-              `[API] GET /users/me - User not found: ${currentUserId}`
-            );
             return NextResponse.json<ApiResponse>(
               {
                 success: false,
@@ -56,10 +45,6 @@ export async function GET(request: NextRequest) {
             );
           }
 
-          console.log(
-            `[API] GET /users/me - Found user: ${user.username || user.name}`
-          );
-
           const profileComplete =
             user.username != null &&
             (hasPassword || user.oauthAccounts.length === 0);
@@ -68,7 +53,7 @@ export async function GET(request: NextRequest) {
             (a) => a.provider === "GOOGLE"
           );
 
-          const { oauthAccounts: _oa, ...userFields } = user;
+          const { oauthAccounts: _oa, password: _password, ...userFields } = user;
           const userResponse: UserProfile = {
             ...userFields,
             username: user.username ?? undefined,

@@ -386,26 +386,14 @@ export const createThreadEntrySchema = z
         z.null(),
         z.undefined(),
       ])
-      .optional()
-      .transform((val) => {
-        console.log(
-          `[DEBUG] contentText validation - received: ${val}, type: ${typeof val}`
-        );
-        return val;
-      }),
+      .optional(),
     mediaId: z
       .union([
         z.string().uuid("Invalid media ID format"),
         z.null(),
         z.undefined(),
       ])
-      .optional()
-      .transform((val) => {
-        console.log(
-          `[DEBUG] mediaId validation - received: ${val}, type: ${typeof val}`
-        );
-        return val;
-      }),
+      .optional(),
     locationName: z
       .union([
         z
@@ -415,13 +403,7 @@ export const createThreadEntrySchema = z
         z.null(),
         z.undefined(),
       ])
-      .optional()
-      .transform((val) => {
-        console.log(
-          `[DEBUG] locationName validation - received: ${val}, type: ${typeof val}`
-        );
-        return val;
-      }),
+      .optional(),
     gpsCoordinates: z
       .union([
         z.object({
@@ -437,13 +419,7 @@ export const createThreadEntrySchema = z
         z.null(),
         z.undefined(),
       ])
-      .optional()
-      .transform((val) => {
-        console.log(
-          `[DEBUG] gpsCoordinates validation - received: ${val}, type: ${typeof val}`
-        );
-        return val;
-      }),
+      .optional(),
     placeId: z
       .union([z.string().uuid("Invalid place id"), z.null(), z.undefined()])
       .optional(),
@@ -461,13 +437,10 @@ export const createThreadEntrySchema = z
         z.null(),
         z.undefined(),
       ])
-      .optional()
-      .transform((val) => {
-        console.log(
-          `[DEBUG] taggedUsernames validation - received: ${val}, type: ${typeof val}`
-        );
-        return val;
-      }),
+      .optional(),
+    parentEntryId: z
+      .union([z.string().uuid("Invalid parent entry id"), z.null(), z.undefined()])
+      .optional(),
   })
   .refine(
     (data) => {

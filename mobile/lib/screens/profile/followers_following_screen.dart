@@ -8,6 +8,7 @@ import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
+import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
 
 class FollowersFollowingScreen extends StatefulWidget {
@@ -323,28 +324,16 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
     }
     
     return PopScope(
-      canPop: true,
+      canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
-        }
+        if (!didPop) leaveRoute(context);
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.showFollowers ? 'Followers' : 'Following'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            },
+            onPressed: () => leaveRoute(context),
           ),
         ),
         body: AppLayout.reading(
