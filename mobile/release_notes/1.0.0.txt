@@ -1,14 +1,14 @@
-TripThrd 1.0.0 (9)
+TripThrd 1.0.0 (10)
 
 Short description
 Travel journal for trips with friends: shared thread, maps, costs, and recaps.
 
 What's new
-This build adds nested replies on the trip thread, keeps photos uncropped, and loads images at the size they are shown. Discover loads again, Final Post no longer stays on a spinner when a recap is not ready, and opening a trip link waits for sign-in to finish. Replies sit inset under the parent post so the thread is easier to follow. Back now reverses the same slide on every page.
+This build restores photos and profile pictures that stopped loading after the last update. Home feed photos, trip covers, thread photos, chat media, and notification thumbnails show again. Covers and small thumbnails fill their frame. A thread photo stays fully visible on the card.
 
-You can reply to a trip update, and that reply stays under the original post. Place search works while you are signed in. Photos in a new post can be reordered, and the first photo stays the cover. Home, trip, profile, chat, and notification photos keep their full frame. Notification rows show a thumbnail of the related photo. The floating trip button can take you home and back to the live thread. Opening a screen slides in from the right, and Back slides it off to the right.
+A post that is not tied to a trip can use your current location. New post has Use current location, and place search uses that nearby fix. If location is already allowed, compose fills the place when you open it.
 
-The home feed, trip pages, profile, and expenses load with fewer extra requests. Image uploads prepare smaller display copies. Cached photos fade in without a blank flash. On the web app, image hosts are preconnected so the first photos start sooner.
+Trip money now shows spend by category, who paid, and each person's own share. Nested replies, Discover loading, Final Post, trip links, and back navigation from the previous build stay in this one.
 
 TripThrd 1.0 is the first complete release. Sign in with email or Google, plan a trip, keep a shared thread of text, photos, videos, and places, chat with the people on the trip, split trip costs, and publish a recap when the trip ends. The app uses https://tripthrd.com. The web app is https://app.tripthrd.com. The same email opens the same account on the phone and on the web.
 

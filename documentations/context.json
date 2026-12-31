@@ -4,7 +4,7 @@
         "workspacePath": "/Users/rajbagaria/Desktop/Bolt-Travello/Flut/project",
         "generatedAt": "2026-12-31",
         "description": "Travel-focused social platform where users create trips, post thread entries (text/media/location), split trip expenses and settle up on a Money pane, generate/publish final trip posts, and chat via 1:1 DMs, groups, and trip-scoped rooms (realtime WebSocket).",
-        "lastPRReviewed": "Main is at merge of PR #87 on 2026-12-31. #85 fixed trip replies, posting UX, and slow production API paths. #86 switched photos to display-sized Cloudinary URLs and BoxFit.contain. #87 added trip spend by category, payer, and personal share. The next APK is version 1.0.0+9. After #86, this Cloudinary cloud returns 404 for transformed delivery URLs while the original upload URL still loads, so Cloudinary avatars, feed photos, covers, and thread photos broke except Google avatars that were never rewritten. Covers and thumbs also looked worse under contain. Thread photos could show only half height because FeedPhoto used LayoutBuilder inside IntrinsicHeight. Open PR #89 on cursor/fix-media-display keeps original image and video URLs, restores BoxFit.cover on covers and thumbs, and sizes feed/thread photos with AspectRatio. A post without a trip now has Use current location, can fill the place when location is already allowed, and biases place search with that fix. Web GPS no longer depends on getLastKnownPosition. Drafts #38 and #15 stay open. Chat messages still do not create Notification rows. Rebuild the Flutter web image and APK after this client change. MAPBOX_ACCESS_TOKEN remains the Mapbox build arg.",
+        "lastPRReviewed": "Main is at merge of PR #87 on 2026-12-31. #85 fixed trip replies, posting UX, and slow production API paths. #86 switched photos to display-sized Cloudinary URLs and BoxFit.contain. #87 added trip spend by category, payer, and personal share. The next APK is version 1.0.0+10. After #86, this Cloudinary cloud returns 404 for transformed delivery URLs while the original upload URL still loads, so Cloudinary avatars, feed photos, covers, and thread photos broke except Google avatars that were never rewritten. Covers and thumbs also looked worse under contain. Thread photos could show only half height because FeedPhoto used LayoutBuilder inside IntrinsicHeight. Open PR #89 on cursor/fix-media-display keeps original image and video URLs, restores BoxFit.cover on covers and thumbs, and sizes feed/thread photos with AspectRatio. A post without a trip now has Use current location, can fill the place when location is already allowed, and biases place search with that fix. Web GPS no longer depends on getLastKnownPosition. Drafts #38 and #15 stay open. Chat messages still do not create Notification rows. Rebuild the Flutter web image and APK after this client change. MAPBOX_ACCESS_TOKEN remains the Mapbox build arg.",
         "recentProductionPRs": [
             "https://github.com/bagariaraj23/Trav-Flut/pull/87",
             "https://github.com/bagariaraj23/Trav-Flut/pull/86",
@@ -1795,7 +1795,7 @@
                     "Display-sized Cloudinary URLs and CachedNetworkImage",
                     "BoxFit.contain for feed photos",
                     "Eager Cloudinary derivatives at 160, 480, and 1080",
-                    "Next APK version 1.0.0+9"
+                    "APK version 1.0.0+9"
                 ]
             },
             {
@@ -2529,7 +2529,7 @@
             "lastRun": "2026-11-11",
             "notes": "2026-11-13: personalized final-post integration tests and scheduler draft tests passed (13). 2026-11-11: user-safety and chat integration tests passed (25). Flutter media_safety_test passed in the Flutter 3.38.5 container. Do not add platform-specific Rolldown bindings to root dependencies."
         },
-        "lastMergedFeature": "PR #87 merged to main on 2026-12-31 with #85 and #86. Main now has reply, posting, API, media-cache, and expense-analytics changes. The next APK is 1.0.0+9.",
+        "lastMergedFeature": "PR #87 merged to main on 2026-12-31 with #85 and #86. Main now has reply, posting, API, media-cache, and expense-analytics changes. The next APK is 1.0.0+10.",
         "notes": "Main includes #85, #86, and #87, merged 2026-12-31. Direct posts, feed templates, expense analytics, and the landing page are on main. Drafts #15 and #38 stay open. After #86, transformed Cloudinary URLs 404 on this cloud, so this branch loads original upload URLs and restores cover/thumb BoxFit.cover. Feed and thread photos keep AspectRatio sizing so a thread card does not clip the photo. A post without a trip can fetch current location from compose. Rebuild Flutter web and the APK after this client change. No Docker Compose service changes.",
         "mainBranchStable": true,
         "activeStack": [
