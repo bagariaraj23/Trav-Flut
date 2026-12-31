@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/models/place.dart';
+import 'package:tripthread/utils/location_service.dart';
 
 class PlaceSearchField extends StatefulWidget {
   final TextEditingController controller;
@@ -35,6 +36,7 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
   List<Place> _suggestions = [];
   bool _isLoading = false;
   String _lastQuery = '';
+  TextEditingController? _fieldController;
 
   @override
   void initState() {
@@ -42,6 +44,30 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
     if (widget.initialValue != null) {
       widget.controller.text = widget.initialValue!;
     }
+    widget.controller.addListener(_syncFieldFromParent);
+  }
+
+  @override
+  void didUpdateWidget(covariant PlaceSearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_syncFieldFromParent);
+      widget.controller.addListener(_syncFieldFromParent);
+      _syncFieldFromParent();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_syncFieldFromParent);
+    super.dispose();
+  }
+
+  void _syncFieldFromParent() {
+    final field = _fieldController;
+    if (field == null) return;
+    if (field.text == widget.controller.text) return;
+    field.value = widget.controller.value;
   }
 
   Future<void> _searchPlaces(String query) async {
@@ -55,13 +81,22 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
     });
 
     try {
+      var lat = widget.latitude;
+      var lng = widget.longitude;
+      if (lat == null || lng == null) {
+        final nearby = await LocationService().getLastKnownLocation();
+        lat = nearby?.latitude;
+        lng = nearby?.longitude;
+      }
+      if (!mounted) return;
       final response = await context.read<ApiService>().searchPlaces(
         query: query,
-        lat: widget.latitude,
-        lng: widget.longitude,
+        lat: lat,
+        lng: lng,
         placeType: widget.placeType?.toString(),
       );
 
+      if (!mounted) return;
       if (response.success && response.data != null) {
         setState(() {
           _suggestions = response.data!;
@@ -78,9 +113,11 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
         ),
       );
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -104,6 +141,12 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
           TextEditingController fieldTextController,
           FocusNode fieldFocusNode,
           VoidCallback onFieldSubmitted) {
+        if (_fieldController != fieldTextController) {
+          _fieldController = fieldTextController;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _syncFieldFromParent();
+          });
+        }
         return TextFormField(
           controller: fieldTextController,
           focusNode: fieldFocusNode,

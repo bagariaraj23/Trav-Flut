@@ -321,7 +321,7 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
               aspectRatio: 4 / 3,
               child: AppNetworkImage(
                 url: coverUrl,
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
               ),
             )
           else
@@ -611,7 +611,7 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
                               url: url,
                               width: 110,
                               height: 110,
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
                             ),
                           ),
                           if (isSelected && order >= 0)

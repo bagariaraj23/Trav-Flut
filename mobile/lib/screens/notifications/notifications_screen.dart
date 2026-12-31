@@ -1295,7 +1295,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       url: n.thumbnailUrl!,
                       width: 48,
                       height: 48,
-                      fit: BoxFit.contain,
+                      fit: BoxFit.cover,
                       error: const SizedBox.shrink(),
                     ),
                   ),

@@ -582,7 +582,7 @@ class _MapFirstBody extends StatelessWidget {
                     url: media[index],
                     width: 96,
                     height: 72,
-                    fit: BoxFit.contain,
+                    fit: BoxFit.cover,
                     error: Container(
                       width: 96,
                       height: 72,
@@ -712,7 +712,7 @@ class _ThreadReelBodyState extends State<_ThreadReelBody> {
                           child: cover != null
                               ? AppNetworkImage(
                                   url: cover,
-                                  fit: BoxFit.contain,
+                                  fit: BoxFit.cover,
                                   error: Container(color: _mutedSurface(context)),
                                 )
                               : Container(
@@ -807,7 +807,7 @@ class _ThreadReelBodyState extends State<_ThreadReelBody> {
                                           child: AppNetworkImage(
                                             url: photoMoments[i],
                                             width: double.infinity,
-                                            fit: BoxFit.contain,
+                                            fit: BoxFit.cover,
                                             error: Container(
                                               color: _mutedSurface(context),
                                             ),
@@ -1297,7 +1297,7 @@ class _ThreadEntryRow extends StatelessWidget {
                           url: entry.mediaUrl!,
                           width: 56,
                           height: 56,
-                          fit: BoxFit.contain,
+                          fit: BoxFit.cover,
                           error: _placeTile(context),
                         )
                       : _placeTile(context),

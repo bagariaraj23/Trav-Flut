@@ -315,7 +315,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                             }
                             return AppNetworkImage(
                               url: coverUrl,
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
                               maxRequestWidth: 1600,
                               error: _buildDefaultCover(),
                             );
@@ -1469,7 +1469,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           children: [
             AppNetworkImage(
               url: optimizedUrl,
-              fit: BoxFit.contain,
+              fit: BoxFit.cover,
               alreadySizedUrl: true,
               error: Container(
                 color: Theme.of(context).colorScheme.onSurface.withValues(

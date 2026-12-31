@@ -1058,7 +1058,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         url: coverUrl,
         width: size,
         height: size,
-        fit: BoxFit.contain,
+        fit: BoxFit.cover,
         error: _tripThumbInitial(titleInitial),
       );
     } else {
