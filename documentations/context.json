@@ -4,7 +4,7 @@
         "workspacePath": "/Users/rajbagaria/Desktop/Bolt-Travello/Flut/project",
         "generatedAt": "2026-12-31",
         "description": "Travel-focused social platform where users create trips, post thread entries (text/media/location), split trip expenses and settle up on a Money pane, generate/publish final trip posts, and chat via 1:1 DMs, groups, and trip-scoped rooms (realtime WebSocket).",
-        "lastPRReviewed": "Main is at merge of PR #87 on 2026-12-31. #85 fixed trip replies, posting UX, and slow production API paths. #86 switched photos to display-sized Cloudinary URLs and BoxFit.contain. #87 added trip spend by category, payer, and personal share. The next APK is version 1.0.0+9. After #86, this Cloudinary cloud returns 404 for transformed delivery URLs while the original upload URL still loads, so Cloudinary avatars, feed photos, covers, and thread photos broke except Google avatars that were never rewritten. Covers and thumbs also looked worse under contain. Thread photos could show only half height because FeedPhoto used LayoutBuilder inside IntrinsicHeight. The current branch cursor/fix-media-display keeps original image and video URLs, restores BoxFit.cover on covers and thumbs, and sizes feed/thread photos with AspectRatio. A post without a trip now has Use current location, can fill the place when location is already allowed, and biases place search with that fix. Web GPS no longer depends on getLastKnownPosition. Drafts #38 and #15 stay open. Chat messages still do not create Notification rows. Rebuild the Flutter web image and APK after this client change. MAPBOX_ACCESS_TOKEN remains the Mapbox build arg.",
+        "lastPRReviewed": "Main is at merge of PR #87 on 2026-12-31. #85 fixed trip replies, posting UX, and slow production API paths. #86 switched photos to display-sized Cloudinary URLs and BoxFit.contain. #87 added trip spend by category, payer, and personal share. The next APK is version 1.0.0+9. After #86, this Cloudinary cloud returns 404 for transformed delivery URLs while the original upload URL still loads, so Cloudinary avatars, feed photos, covers, and thread photos broke except Google avatars that were never rewritten. Covers and thumbs also looked worse under contain. Thread photos could show only half height because FeedPhoto used LayoutBuilder inside IntrinsicHeight. Open PR #89 on cursor/fix-media-display keeps original image and video URLs, restores BoxFit.cover on covers and thumbs, and sizes feed/thread photos with AspectRatio. A post without a trip now has Use current location, can fill the place when location is already allowed, and biases place search with that fix. Web GPS no longer depends on getLastKnownPosition. Drafts #38 and #15 stay open. Chat messages still do not create Notification rows. Rebuild the Flutter web image and APK after this client change. MAPBOX_ACCESS_TOKEN remains the Mapbox build arg.",
         "recentProductionPRs": [
             "https://github.com/bagariaraj23/Trav-Flut/pull/87",
             "https://github.com/bagariaraj23/Trav-Flut/pull/86",
@@ -2467,6 +2467,20 @@
         ],
         "open": [
             {
+                "number": 89,
+                "title": "Restore original media URLs and current location on posts without a trip",
+                "state": "open",
+                "url": "https://github.com/bagariaraj23/Trav-Flut/pull/89",
+                "base": "main",
+                "head": "cursor/fix-media-display",
+                "notes": "Loads original Cloudinary URLs because transformed delivery currently 404s. Restores cover/thumb BoxFit.cover and AspectRatio feed/thread photos. Adds current-location fetch on a post without a trip.",
+                "keyFeatures": [
+                    "Original Cloudinary image and video URLs",
+                    "Cover and thumb BoxFit.cover",
+                    "Use current location on compose"
+                ]
+            },
+            {
                 "number": 38,
                 "title": "personalised final posts",
                 "state": "draft",
@@ -2495,7 +2509,7 @@
         "plannedFeatures": 3,
         "totalPRs": 55,
         "mergedPRs": 51,
-        "openPRs": 2,
+        "openPRs": 3,
         "raceConditionFixes": {
             "total": 17,
             "fixed": 15,
@@ -2526,9 +2540,10 @@
                 "note": "Merged to main 2026-12-31"
             },
             {
+                "pr": 89,
                 "branch": "cursor/fix-media-display",
                 "base": "main",
-                "note": "Uncommitted until this PR: restore original Cloudinary URLs and cover fits, and fetch current location on a post without a trip"
+                "note": "Open: restore original Cloudinary URLs and cover fits, and fetch current location on a post without a trip"
             }
         ]
     },
