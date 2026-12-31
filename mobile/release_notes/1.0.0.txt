@@ -1,12 +1,12 @@
-TripThrd 1.0.0 (9)
+TripThrd 1.0.0 (8)
 
 Short description
 Travel journal for trips with friends: shared thread, maps, costs, and recaps.
 
 What's new
-This build adds nested replies on the trip thread, keeps photos uncropped, and loads images at the size they are shown. Discover loads again, Final Post no longer stays on a spinner when a recap is not ready, and opening a trip link waits for sign-in to finish. Replies sit inset under the parent post so the thread is easier to follow.
+This build adds nested replies on the trip thread, keeps photos uncropped, and loads images at the size they are shown. Discover loads again, Final Post no longer stays on a spinner when a recap is not ready, and opening a trip link waits for sign-in to finish. Replies sit inset under the parent post so the thread is easier to follow. Back now reverses the same slide on every page.
 
-You can reply to a trip update, and that reply stays under the original post. Place search works while you are signed in. Photos in a new post can be reordered, and the first photo stays the cover. Home, trip, profile, chat, and notification photos keep their full frame. Notification rows show a thumbnail of the related photo. The floating trip button can take you home and back to the live thread.
+You can reply to a trip update, and that reply stays under the original post. Place search works while you are signed in. Photos in a new post can be reordered, and the first photo stays the cover. Home, trip, profile, chat, and notification photos keep their full frame. Notification rows show a thumbnail of the related photo. The floating trip button can take you home and back to the live thread. Opening a screen slides in from the right, and Back slides it off to the right.
 
 The home feed, trip pages, profile, and expenses load with fewer extra requests. Image uploads prepare smaller display copies. Cached photos fade in without a blank flash. On the web app, image hosts are preconnected so the first photos start sooner.
 
