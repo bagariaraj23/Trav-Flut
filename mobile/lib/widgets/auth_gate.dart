@@ -10,6 +10,13 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    // Keep deep-linked screens from fetching before session restore finishes.
+    // Check loading before looking up the router: MaterialApp.builder may not
+    // expose GoRouter yet, and returning child in that case mounted the route.
+    if (auth.isLoading) {
+      return const SizedBox.shrink();
+    }
+
     GoRouter? router;
     try {
       router = GoRouter.of(context);
@@ -20,7 +27,6 @@ class AuthGate extends StatelessWidget {
     final location = router.routerDelegate.currentConfiguration.uri.toString();
 
     if (!auth.isAuthenticated &&
-        !auth.isLoading &&
         location != '/login' &&
         location != '/signup' &&
         location != '/forgot-password' &&

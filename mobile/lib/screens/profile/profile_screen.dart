@@ -10,9 +10,9 @@ import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/user_display_labels.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/safety/safety_actions.dart';
 import 'package:go_router/go_router.dart';
 
@@ -212,8 +212,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: InteractiveViewer(
                 minScale: 0.5,
                 maxScale: 4,
-                child: Image.network(
-                  buildOptimizedImageUrl(imageUrl, width: 1600),
+                child: AppNetworkImage(
+                  url: imageUrl,
                   fit: BoxFit.contain,
                 ),
               ),
@@ -510,7 +510,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     height: 96,
                     color: AppTheme.muted,
                     child: user.avatarUrl != null && user.avatarUrl!.isNotEmpty
-                        ? Image.network(user.avatarUrl!, fit: BoxFit.cover)
+                        ? AppNetworkImage(
+                            url: user.avatarUrl!,
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
+                          )
                         : Center(
                             child: Text(
                               _avatarInitial(user),
@@ -1049,10 +1054,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     Widget imageChild;
     if (coverUrl != null && coverUrl.isNotEmpty) {
-      imageChild = Image.network(
-        buildOptimizedImageUrl(coverUrl, width: 128),
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _tripThumbInitial(titleInitial),
+      imageChild = AppNetworkImage(
+        url: coverUrl,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        error: _tripThumbInitial(titleInitial),
       );
     } else {
       imageChild = _tripThumbInitial(titleInitial);

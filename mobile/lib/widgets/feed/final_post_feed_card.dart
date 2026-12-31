@@ -7,11 +7,11 @@ import 'package:tripthread/providers/auth_provider.dart';
 import 'package:tripthread/providers/engagement_provider.dart';
 import 'package:tripthread/providers/feed_provider.dart';
 import 'package:tripthread/utils/app_theme.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/feed_card_format.dart';
 import 'package:tripthread/utils/map_place_label.dart';
 import 'package:tripthread/widgets/engagement/engagement_action_bar.dart';
 import 'package:tripthread/widgets/feed/feed_photo.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/sheets/comment_bottom_sheet.dart';
 import 'package:tripthread/widgets/sheets/share_bottom_sheet.dart';
 
@@ -117,9 +117,11 @@ class _FeedCardHeader extends StatelessWidget {
               backgroundColor: AppTheme.avatarFallbackBackground(
                 Theme.of(context).brightness,
               ),
-              backgroundImage: author?.avatarUrl != null
-                  ? NetworkImage(author!.avatarUrl as String)
-                  : null,
+              backgroundImage: avatarImageProvider(
+                context,
+                author?.avatarUrl as String?,
+                40,
+              ),
               child: author?.avatarUrl == null
                   ? Icon(
                       Icons.person,
@@ -576,12 +578,12 @@ class _MapFirstBody extends StatelessWidget {
               itemBuilder: (context, index) {
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
-                    buildOptimizedImageUrl(media[index], width: 240),
+                  child: AppNetworkImage(
+                    url: media[index],
                     width: 96,
                     height: 72,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    fit: BoxFit.contain,
+                    error: Container(
                       width: 96,
                       height: 72,
                       color: _mutedSurface(context),
@@ -708,11 +710,10 @@ class _ThreadReelBodyState extends State<_ThreadReelBody> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: cover != null
-                              ? Image.network(
-                                  buildOptimizedImageUrl(cover, width: 600),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
-                                      Container(color: _mutedSurface(context)),
+                              ? AppNetworkImage(
+                                  url: cover,
+                                  fit: BoxFit.contain,
+                                  error: Container(color: _mutedSurface(context)),
                                 )
                               : Container(
                                   color: _mutedSurface(context),
@@ -803,15 +804,11 @@ class _ThreadReelBodyState extends State<_ThreadReelBody> {
                                         child: ClipRRect(
                                           borderRadius:
                                               BorderRadius.circular(10),
-                                          child: Image.network(
-                                            buildOptimizedImageUrl(
-                                              photoMoments[i],
-                                              width: 400,
-                                            ),
+                                          child: AppNetworkImage(
+                                            url: photoMoments[i],
                                             width: double.infinity,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) =>
-                                                Container(
+                                            fit: BoxFit.contain,
+                                            error: Container(
                                               color: _mutedSurface(context),
                                             ),
                                           ),
@@ -1036,10 +1033,11 @@ class _MapStrip extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 if (url != null)
-                  Image.network(
-                    url,
+                  AppNetworkImage(
+                    url: url,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _mapFallback(context),
+                    alreadySizedUrl: true,
+                    error: _mapFallback(context),
                   )
                 else
                   _mapFallback(context),
@@ -1295,10 +1293,12 @@ class _ThreadEntryRow extends StatelessWidget {
                   width: 56,
                   height: 56,
                   child: entry.mediaUrl != null
-                      ? Image.network(
-                          buildOptimizedImageUrl(entry.mediaUrl!, width: 160),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _placeTile(context),
+                      ? AppNetworkImage(
+                          url: entry.mediaUrl!,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.contain,
+                          error: _placeTile(context),
                         )
                       : _placeTile(context),
                 ),

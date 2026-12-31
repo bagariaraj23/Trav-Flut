@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tripthread/utils/app_theme.dart';
 import 'package:tripthread/utils/user_display_labels.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 
 class ChatAvatar extends StatelessWidget {
   final String? avatarUrl;
@@ -29,7 +29,9 @@ class ChatAvatar extends StatelessWidget {
     Widget avatar = CircleAvatar(
       radius: radius,
       backgroundColor: _getAvatarColor(initial),
-      backgroundImage: hasImage ? CachedNetworkImageProvider(avatarUrl!) : null,
+      backgroundImage: hasImage
+          ? avatarImageProvider(context, avatarUrl, radius * 2)
+          : null,
       child: !hasImage
           ? Text(
               initial,

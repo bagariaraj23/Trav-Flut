@@ -1,9 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tripthread/models/chat_media_item.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/cloudinary_utils.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/media_gallery_viewer.dart';
 import 'package:tripthread/widgets/media/media_seek.dart';
 
@@ -186,7 +186,11 @@ class _ConversationMediaStripState extends State<ConversationMediaStrip> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        CachedNetworkImage(imageUrl: preview, fit: BoxFit.cover),
+                        AppNetworkImage(
+                          url: preview,
+                          fit: BoxFit.contain,
+                          alreadySizedUrl: true,
+                        ),
                         if (item.isVideo)
                           const Icon(Icons.play_circle_outline, color: Colors.white),
                       ],
@@ -310,7 +314,11 @@ class _ChatMediaGridScreenState extends State<ChatMediaGridScreen> {
                     : buildOptimizedImageUrl(item.url, width: 300);
                 return GestureDetector(
                   onTap: () => _open(index),
-                  child: CachedNetworkImage(imageUrl: preview, fit: BoxFit.cover),
+                  child: AppNetworkImage(
+                    url: preview,
+                    fit: BoxFit.contain,
+                    alreadySizedUrl: true,
+                  ),
                 );
               },
             );

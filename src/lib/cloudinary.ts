@@ -373,6 +373,11 @@ export class CloudinaryService {
       }
     }
 
+    CloudinaryService.generateDisplayDerivatives(
+      data.public_id,
+      data.resource_type
+    );
+
     const media = await prisma.media.create({
       data: {
         url: data.secure_url,
@@ -391,6 +396,31 @@ export class CloudinaryService {
     });
 
     return { media };
+  }
+
+  /** Warm the display sizes the clients request so the first view is not a cold transform. */
+  static generateDisplayDerivatives(
+    publicId: string,
+    resourceType: string
+  ): void {
+    if (resourceType.toLowerCase() !== "image") return;
+    void cloudinary.uploader
+      .explicit(publicId, {
+        type: "upload",
+        eager: [160, 480, 1080].map((width) => ({
+          width,
+          crop: "limit",
+          fetch_format: "auto",
+          quality: "auto",
+        })),
+        eager_async: true,
+      })
+      .catch((error) => {
+        console.warn(
+          "[Cloudinary] Failed to queue display derivatives:",
+          error
+        );
+      });
   }
 
   static async deleteMedia(publicId: string): Promise<void> {

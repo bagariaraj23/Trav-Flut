@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tripthread/models/unified_notification.dart';
 import 'package:tripthread/models/trip_join_request.dart';
 import 'package:tripthread/providers/user_provider.dart';
@@ -13,9 +12,9 @@ import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/user_display_labels.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 
 /// Time grouping for notifications
 enum NotificationTimeGroup { today, yesterday, thisWeek, older }
@@ -630,7 +629,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   radius: avatarSize / 2,
                   backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
                   backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                      ? CachedNetworkImageProvider(avatarUrl)
+                      ? avatarImageProvider(context, avatarUrl, 40)
                       : null,
                   child: avatarUrl == null || avatarUrl.isEmpty
                       ? Text(
@@ -760,8 +759,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                           .actor
                                           .avatarUrl!
                                           .isNotEmpty
-                                  ? CachedNetworkImageProvider(
-                                      avatarsToShow[i].actor.avatarUrl!,
+                                  ? avatarImageProvider(
+                                      context,
+                                      avatarsToShow[i].actor.avatarUrl,
+                                      avatarSize,
                                     )
                                   : null,
                               child:
@@ -1006,8 +1007,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                           .actor
                                           .avatarUrl!
                                           .isNotEmpty
-                                  ? CachedNetworkImageProvider(
-                                      avatarsToShow[i].actor.avatarUrl!,
+                                  ? avatarImageProvider(
+                                      context,
+                                      avatarsToShow[i].actor.avatarUrl,
+                                      avatarSize,
                                     )
                                   : null,
                               child:
@@ -1190,7 +1193,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ).colorScheme.primaryContainer,
                   backgroundImage:
                       n.actor.avatarUrl != null && n.actor.avatarUrl!.isNotEmpty
-                      ? CachedNetworkImageProvider(n.actor.avatarUrl!)
+                      ? avatarImageProvider(context, n.actor.avatarUrl, 40)
                       : null,
                   child: n.actor.avatarUrl == null || n.actor.avatarUrl!.isEmpty
                       ? Text(
@@ -1288,12 +1291,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   const SizedBox(width: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: CachedNetworkImage(
-                      imageUrl: buildOptimizedImageUrl(n.thumbnailUrl!, width: 160),
+                    child: AppNetworkImage(
+                      url: n.thumbnailUrl!,
                       width: 48,
                       height: 48,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => const SizedBox.shrink(),
+                      fit: BoxFit.contain,
+                      error: const SizedBox.shrink(),
                     ),
                   ),
                 ],

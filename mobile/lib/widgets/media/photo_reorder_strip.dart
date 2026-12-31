@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/media_seek.dart';
 
 /// Horizontal photo strip. Long-press a photo and drag it to change the order.
@@ -101,11 +101,11 @@ class _PhotoThumb extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.network(
-            buildOptimizedImageUrl(url, width: 400),
+          child: AppNetworkImage(
+            url: url,
             width: size,
             height: size,
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
           ),
         ),
         Positioned(

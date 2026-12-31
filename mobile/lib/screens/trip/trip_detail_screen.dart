@@ -17,6 +17,7 @@ import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/widgets/app_icon_badge.dart';
 import 'package:tripthread/widgets/loading_button.dart';
 import 'package:tripthread/widgets/mention_text.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/trip_cover_placeholder.dart';
 import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/services/trip_service.dart';
@@ -312,12 +313,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                             if (coverUrl == null) {
                               return _buildDefaultCover();
                             }
-                            return Image.network(
-                              buildOptimizedImageUrl(coverUrl, width: 2048),
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _buildDefaultCover();
-                              },
+                            return AppNetworkImage(
+                              url: coverUrl,
+                              fit: BoxFit.contain,
+                              maxRequestWidth: 1600,
+                              error: _buildDefaultCover(),
                             );
                           }(),
                           Container(
@@ -718,9 +718,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                           CircleAvatar(
                             radius: 18,
                             backgroundColor: AppTheme.muted,
-                            backgroundImage: _trip!.user!.avatarUrl != null
-                                ? NetworkImage(_trip!.user!.avatarUrl!)
-                                : null,
+                            backgroundImage: avatarImageProvider(
+                              context,
+                              _trip!.user!.avatarUrl,
+                              36,
+                            ),
                             child: _trip!.user!.avatarUrl == null
                                 ? Text(
                                     userAvatarInitial(
@@ -800,14 +802,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                               child: CircleAvatar(
                                 radius: 12,
                                 backgroundColor: AppTheme.muted,
-                                backgroundImage: _trip!
-                                            .participants![i]
-                                            .user
-                                            ?.avatarUrl !=
-                                        null
-                                    ? NetworkImage(_trip!
-                                        .participants![i].user!.avatarUrl!)
-                                    : null,
+                                backgroundImage: avatarImageProvider(
+                                  context,
+                                  _trip!.participants![i].user?.avatarUrl,
+                                  24,
+                                ),
                                 child: _trip!.participants![i].user
                                             ?.avatarUrl ==
                                         null
@@ -1468,10 +1467,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.network(
-              optimizedUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
+            AppNetworkImage(
+              url: optimizedUrl,
+              fit: BoxFit.contain,
+              alreadySizedUrl: true,
+              error: Container(
                 color: Theme.of(context).colorScheme.onSurface.withValues(
                   alpha: Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.10,
                 ),

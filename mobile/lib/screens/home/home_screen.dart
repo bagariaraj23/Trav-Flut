@@ -17,9 +17,11 @@ import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/widgets/app_icon_badge.dart';
+import 'package:tripthread/widgets/feed/feed_photo.dart';
 import 'package:tripthread/widgets/feed/final_post_feed_card.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tripthread/widgets/floating_trip_nav_button.dart';
 import 'package:tripthread/widgets/logout_dialog.dart';
 import 'package:tripthread/widgets/trip_cover_placeholder.dart';
@@ -586,6 +588,14 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                   }
 
                   final post = feedProvider.homeFeedPosts[postIndex];
+                  if (postIndex == 0 && post.curatedMedia.isNotEmpty) {
+                    precacheImage(
+                      CachedNetworkImageProvider(
+                        feedPhotoUrl(context, post.curatedMedia.first),
+                      ),
+                      context,
+                    );
+                  }
                   return FinalPostFeedCard(
                     post: post,
                     onDelete: _confirmDeleteFinalPost,
@@ -659,8 +669,10 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(14),
                                 child: person.avatarUrl != null
-                                    ? Image.network(
-                                        person.avatarUrl!,
+                                    ? AppNetworkImage(
+                                        url: person.avatarUrl!,
+                                        width: 58,
+                                        height: 58,
                                         fit: BoxFit.cover,
                                       )
                                     : Container(
@@ -1275,12 +1287,12 @@ class _TripsTabState extends State<TripsTab> {
                     if (coverUrl == null) {
                       return _buildPlaceholderImage(context, trip);
                     }
-                    return Image.network(
-                      buildOptimizedImageUrl(coverUrl, width: 1600),
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return _buildPlaceholderImage(context, trip);
-                      },
+                    return AppNetworkImage(
+                      url: coverUrl,
+                      width: double.infinity,
+                      height: 180,
+                      fit: BoxFit.contain,
+                      error: _buildPlaceholderImage(context, trip),
                     );
                   }(),
                   const DecoratedBox(
@@ -1603,8 +1615,10 @@ class ProfileTab extends StatelessWidget {
                                             ),
                                             child: CircleAvatar(
                                               radius: 120,
-                                              backgroundImage: NetworkImage(
-                                                user.avatarUrl!,
+                                              backgroundImage: avatarImageProvider(
+                                                context,
+                                                user.avatarUrl,
+                                                240,
                                               ),
                                             ),
                                           ),
@@ -1618,9 +1632,11 @@ class ProfileTab extends StatelessWidget {
                             backgroundColor: Theme.of(
                               context,
                             ).colorScheme.primary,
-                            backgroundImage: user.avatarUrl != null
-                                ? NetworkImage(user.avatarUrl!)
-                                : null,
+                            backgroundImage: avatarImageProvider(
+                              context,
+                              user.avatarUrl,
+                              80,
+                            ),
                             child: user.avatarUrl == null
                                 ? Text(
                                     user.name?.substring(0, 1).toUpperCase() ??
@@ -1828,32 +1844,23 @@ class ProfileTab extends StatelessWidget {
                                             width: 64,
                                             height: 64,
                                             child: coverUrl != null
-                                                ? Image.network(
-                                                    buildOptimizedImageUrl(
-                                                      coverUrl,
-                                                      width: 480,
-                                                      height: 480,
+                                                ? AppNetworkImage(
+                                                    url: coverUrl,
+                                                    width: 64,
+                                                    height: 64,
+                                                    fit: BoxFit.contain,
+                                                    error: TripCoverPlaceholder(
+                                                      title: trip.title,
+                                                      destination: trip
+                                                              .destinations
+                                                              .isNotEmpty
+                                                          ? trip
+                                                              .destinations
+                                                              .first
+                                                          : null,
+                                                      iconSize: 22,
+                                                      compact: true,
                                                     ),
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder:
-                                                        (
-                                                          context,
-                                                          error,
-                                                          stackTrace,
-                                                        ) {
-                                                          return TripCoverPlaceholder(
-                                                            title: trip.title,
-                                                            destination: trip
-                                                                    .destinations
-                                                                    .isNotEmpty
-                                                                ? trip
-                                                                    .destinations
-                                                                    .first
-                                                                : null,
-                                                            iconSize: 22,
-                                                            compact: true,
-                                                          );
-                                                        },
                                                   )
                                                 : TripCoverPlaceholder(
                                                     title: trip.title,

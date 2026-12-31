@@ -9,8 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:tripthread/utils/app_feedback.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/widgets/chat/chat_avatar.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/trip_cover_placeholder.dart';
 
 enum _DiscoverResultPane { all, people, trips }
@@ -691,12 +691,10 @@ class _DiscoverTabState extends State<DiscoverTab> {
                 if (coverUrl == null) {
                   return _buildTripPlaceholder(context, trip);
                 }
-                return Image.network(
-                  buildOptimizedImageUrl(coverUrl, width: 1600),
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return _buildTripPlaceholder(context, trip);
-                  },
+                return AppNetworkImage(
+                  url: coverUrl,
+                  fit: BoxFit.contain,
+                  error: _buildTripPlaceholder(context, trip),
                 );
               }(),
             ),
@@ -750,9 +748,11 @@ class _DiscoverTabState extends State<DiscoverTab> {
                           backgroundColor: Theme.of(
                             context,
                           ).colorScheme.primary,
-                          backgroundImage: trip.user!.avatarUrl != null
-                              ? NetworkImage(trip.user!.avatarUrl!)
-                              : null,
+                          backgroundImage: avatarImageProvider(
+                            context,
+                            trip.user!.avatarUrl,
+                            14,
+                          ),
                           child: trip.user!.avatarUrl == null
                               ? Text(
                                   trip.user!.name

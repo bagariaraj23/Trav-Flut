@@ -9,10 +9,10 @@ import 'package:tripthread/services/media_service.dart';
 import 'package:tripthread/services/trip_service.dart';
 import 'package:tripthread/utils/app_layout.dart';
 import 'package:tripthread/utils/app_theme.dart';
-import 'package:tripthread/utils/cloudinary_utils.dart';
 import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/widgets/feed/final_post_template_picker.dart';
 import 'package:tripthread/widgets/media/media_seek.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/media/photo_reorder_strip.dart';
 import 'package:tripthread/utils/trip_time_format.dart';
 import 'package:tripthread/utils/user_facing_error.dart';
@@ -96,6 +96,41 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
     ]);
   }
 
+  Widget _buildMissingDraft(FinalPostProvider provider) {
+    final tripEnded = _trip?.status == TripStatus.ended;
+    final missingRecap = provider.error == 'Final post not found' ||
+        provider.error == 'Trip must be ended before generating a final post';
+    final message = _tripError ??
+        (_trip != null && !tripEnded
+            ? 'End the trip to create a recap.'
+            : missingRecap
+                ? 'Could not load the recap for this trip.'
+                : provider.error ??
+                    (tripEnded
+                        ? 'Could not load the recap for this trip.'
+                        : 'End the trip to create a recap.'));
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => _refresh(provider),
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _syncControllers(TripFinalPost? draft) {
     if (draft == null) return;
     _updateController(_summaryController, draft.summaryText);
@@ -158,7 +193,7 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
     final draft = provider.draft;
     _syncControllers(draft);
 
-    final isBusy = provider.isLoading || draft == null || _isTripLoading;
+    final isBusy = provider.isLoading || _isTripLoading;
     final canEditContent = draft != null && provider.canEdit;
 
     return Scaffold(
@@ -182,6 +217,8 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
       ),
       body: isBusy
           ? const Center(child: CircularProgressIndicator())
+          : draft == null
+          ? _buildMissingDraft(provider)
           : AppLayout.reading(
               context: context,
               child: RefreshIndicator(
@@ -282,9 +319,9 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
           if (coverUrl != null)
             AspectRatio(
               aspectRatio: 4 / 3,
-              child: Image.network(
-                buildOptimizedImageUrl(coverUrl, width: 1200),
-                fit: BoxFit.cover,
+              child: AppNetworkImage(
+                url: coverUrl,
+                fit: BoxFit.contain,
               ),
             )
           else
@@ -570,11 +607,11 @@ class _FinalPostEditScreenState extends State<FinalPostEditScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              buildOptimizedImageUrl(url, width: 400),
+                            child: AppNetworkImage(
+                              url: url,
                               width: 110,
                               height: 110,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                             ),
                           ),
                           if (isSelected && order >= 0)

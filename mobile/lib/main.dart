@@ -125,6 +125,14 @@ void main() async {
     final commentService = CommentService();
     final shareService = ShareService();
     final expenseService = ExpenseService();
+    // Attach stored tokens before any screen can fire a request. These services
+    // used to receive storage only when a lazy provider was first created, so a
+    // deep link such as /trip/:id/final-post could call the API with no header.
+    tripService.setStorageService(storageService);
+    likeService.setStorageService(storageService);
+    commentService.setStorageService(storageService);
+    shareService.setStorageService(storageService);
+    expenseService.setStorageService(storageService);
     debugPrint('[main] Core services created');
 
     debugPrint('[main] Setting up providers');

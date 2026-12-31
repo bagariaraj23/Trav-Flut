@@ -6,6 +6,7 @@ import 'package:tripthread/utils/map_place_label.dart';
 import 'package:tripthread/utils/locale_dates.dart';
 import 'package:tripthread/widgets/engagement/engagement_action_bar.dart';
 import 'package:tripthread/widgets/mention_text.dart';
+import 'package:tripthread/widgets/media/app_network_image.dart';
 import 'package:tripthread/widgets/sheets/share_bottom_sheet.dart';
 
 class ThreadEntryCard extends StatelessWidget {
@@ -70,11 +71,19 @@ class ThreadEntryCard extends StatelessWidget {
                   onLongPress: canModerate ? onOpenActions : null,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(depth > 0 ? 12 : 16),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: scheme.outlineVariant),
+                      color: depth > 0
+                          ? scheme.surfaceContainerHighest.withValues(
+                              alpha: 0.72,
+                            )
+                          : scheme.surface,
+                      borderRadius: BorderRadius.circular(depth > 0 ? 12 : 16),
+                      border: Border.all(
+                        color: depth > 0
+                            ? scheme.outlineVariant.withValues(alpha: 0.7)
+                            : scheme.outlineVariant,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,9 +123,11 @@ class ThreadEntryCard extends StatelessWidget {
                                     AppTheme.avatarFallbackBackground(
                                       Theme.of(context).brightness,
                                     ),
-                                backgroundImage: entry.author.avatarUrl != null
-                                    ? NetworkImage(entry.author.avatarUrl!)
-                                    : null,
+                                backgroundImage: avatarImageProvider(
+                                  context,
+                                  entry.author.avatarUrl,
+                                  32,
+                                ),
                                 child: entry.author.avatarUrl == null
                                     ? Text(
                                         (entry.author.name != null &&
@@ -426,12 +437,13 @@ class _LocationPreviewState extends State<_LocationPreview> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (url != null)
-              Image.network(
-                url,
+              AppNetworkImage(
+                url: url,
                 height: 132,
                 width: double.infinity,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                alreadySizedUrl: true,
+                error: const SizedBox.shrink(),
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
