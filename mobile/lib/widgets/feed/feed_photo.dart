@@ -110,46 +110,54 @@ class _FeedPhotoState extends State<FeedPhoto> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
-        final ratio = _aspectRatio ?? FeedPhotoAspectCache.ratioFor(widget.url);
-        final height = widget.lockedHeight ??
-            (ratio == null
-                ? widget.minHeight
-                : (width / ratio).clamp(widget.minHeight, widget.maxHeight));
-        final image = CachedNetworkImage(
-          imageUrl: feedPhotoUrl(context, widget.url),
-          width: width,
-          height: height,
-          fit: BoxFit.contain,
-          fadeInDuration: Duration.zero,
-          placeholder: (_, _) => ColoredBox(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          ),
-          errorWidget: (_, _, _) => Container(
-            width: width,
-            height: height,
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            alignment: Alignment.center,
-            child: const Icon(Icons.broken_image_outlined),
-          ),
-        );
-
-        final photo = ColoredBox(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: image,
-          ),
-        );
-        if (widget.borderRadius == null) return photo;
-        return ClipRRect(borderRadius: widget.borderRadius!, child: photo);
-      },
+    final ratio = _aspectRatio ?? FeedPhotoAspectCache.ratioFor(widget.url);
+    final image = CachedNetworkImage(
+      imageUrl: feedPhotoUrl(context, widget.url),
+      width: double.infinity,
+      height: widget.lockedHeight,
+      fit: BoxFit.contain,
+      fadeInDuration: Duration.zero,
+      placeholder: (_, _) => ColoredBox(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      ),
+      errorWidget: (_, _, _) => ColoredBox(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: const Center(child: Icon(Icons.broken_image_outlined)),
+      ),
     );
+
+    final Widget framed;
+    if (widget.lockedHeight != null) {
+      framed = SizedBox(
+        width: double.infinity,
+        height: widget.lockedHeight,
+        child: image,
+      );
+    } else if (ratio != null) {
+      framed = ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: widget.minHeight,
+          maxHeight: widget.maxHeight,
+        ),
+        child: AspectRatio(
+          aspectRatio: ratio,
+          child: image,
+        ),
+      );
+    } else {
+      framed = SizedBox(
+        width: double.infinity,
+        height: widget.minHeight,
+        child: image,
+      );
+    }
+
+    final photo = ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: framed,
+    );
+    if (widget.borderRadius == null) return photo;
+    return ClipRRect(borderRadius: widget.borderRadius!, child: photo);
   }
 }
 

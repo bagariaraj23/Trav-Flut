@@ -105,7 +105,7 @@ class _PhotoThumb extends StatelessWidget {
             url: url,
             width: size,
             height: size,
-            fit: BoxFit.contain,
+            fit: BoxFit.cover,
           ),
         ),
         Positioned(

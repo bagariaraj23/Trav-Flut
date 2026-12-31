@@ -2,10 +2,13 @@
     "project": {
         "name": "TripThread",
         "workspacePath": "/Users/rajbagaria/Desktop/Bolt-Travello/Flut/project",
-        "generatedAt": "2026-11-13",
+        "generatedAt": "2026-12-31",
         "description": "Travel-focused social platform where users create trips, post thread entries (text/media/location), split trip expenses and settle up on a Money pane, generate/publish final trip posts, and chat via 1:1 DMs, groups, and trip-scoped rooms (realtime WebSocket).",
-        "lastPRReviewed": "PR #60 merged to main on 2026-11-17 at 5:34 PM IST. It records #61, #62, and #63 as merged and loads .env at the top of server.cjs before the chat bundle is imported. Main has one unpublished DRAFT final post per member, Restrict and Block, and the technical handbook in documentations/technical. Restrict keeps photo, bio, and published posts on the profile. Home, Discover, live trips, and search omit the restrictor's posts for the restricted person. Only a block hides photo and bio. PR #66 merged to main on 2026-11-21 at 12:53 PM IST. The open pull request is #65. On the landing page, Log in and Get started open the Flutter web app, and support notes are emailed to SUPPORT_EMAIL. Early access stores each email in early_access_requests. The landing ring shows early-access requests against 500 Android signups and 100 iPhone requests, and it moves when that visitor submits the form. The hero shows how many accounts exist, counted once when the page is rendered. Android signups are added to Firebase App Distribution when that project is configured, and the person receives an email with the download. iPhone signups are a request and do not get a download link. Chip-in stores a rupee or dollar amount and an optional name in chip_ins and opens Razorpay Checkout. After payment the browser opens /thanks, with confetti and the names of people who chipped in, then returns to the landing page. A payment that does not confirm stays on a failure message with a way back to try again. The card number is not stored. Early access, chip-in, and the support form are only on the landing site. The Flutter app does not show them. #65 is based on main and adds phone photos on a final-post draft plus a post that is not tied to a trip. Drafts #38 and #15 stay open. #38 is the older personalised-final-posts branch. The implementation that merged is #61. Open stack as of 2026-11-28 IST: #65 (phone photos + direct posts on cursor/device-uploads-and-direct-posts-4ab7 \u2192 main) and #67 (home-feed templates postcard/map_first/thread_reel, feedCardPreview threadPreview/mapPins, post preview, Mapbox on direct posts, 9+ unread badges on messages/notifications/trip chat; based on #65). Help FAQ, technical handbook, and this context.json were updated for those surfaces. Chat messages still do not create Notification rows. Docker Compose services/ports are unchanged; migrate-on-boot applies templateChoice/user_posts migrations; rebuild web for Flutter; MAPBOX_ACCESS_TOKEN remains the Mapbox build arg for map_first cards.",
+        "lastPRReviewed": "Main is at merge of PR #87 on 2026-12-31. #85 fixed trip replies, posting UX, and slow production API paths. #86 switched photos to display-sized Cloudinary URLs and BoxFit.contain. #87 added trip spend by category, payer, and personal share. The next APK is version 1.0.0+10. After #86, this Cloudinary cloud returns 404 for transformed delivery URLs while the original upload URL still loads, so Cloudinary avatars, feed photos, covers, and thread photos broke except Google avatars that were never rewritten. Covers and thumbs also looked worse under contain. Thread photos could show only half height because FeedPhoto used LayoutBuilder inside IntrinsicHeight. Open PR #89 on cursor/fix-media-display keeps original image and video URLs, restores BoxFit.cover on covers and thumbs, and sizes feed/thread photos with AspectRatio. A post without a trip now has Use current location, can fill the place when location is already allowed, and biases place search with that fix. Web GPS no longer depends on getLastKnownPosition. Drafts #38 and #15 stay open. Chat messages still do not create Notification rows. Rebuild the Flutter web image and APK after this client change. MAPBOX_ACCESS_TOKEN remains the Mapbox build arg.",
         "recentProductionPRs": [
+            "https://github.com/bagariaraj23/Trav-Flut/pull/87",
+            "https://github.com/bagariaraj23/Trav-Flut/pull/86",
+            "https://github.com/bagariaraj23/Trav-Flut/pull/85",
             "https://github.com/bagariaraj23/Trav-Flut/pull/56",
             "https://github.com/bagariaraj23/Trav-Flut/pull/54",
             "https://github.com/bagariaraj23/Trav-Flut/pull/51",
@@ -32,7 +35,7 @@
             "database": "PostgreSQL",
             "auth": "JWT access + refresh tokens; login supports email OR username",
             "cache": "Two-tier cache (in-memory + Upstash Redis)",
-            "media": "Cloudinary signed direct upload flow",
+            "media": "Cloudinary signed direct upload flow. Confirming an upload still queues eager derivatives, but the Flutter client currently loads the original secure_url because transformed delivery URLs 404 on this cloud.",
             "realtime": "WebSocket Server (ws on custom server.cjs) + in-process shared event bus",
             "retry": "Exponential backoff utility (src/lib/retry.ts) for Cloudinary + Mapbox calls",
             "monitoring": "PerformanceMonitor timer instrumentation + ErrorTracker on all API endpoints"
@@ -44,7 +47,7 @@
             "network": "Dio with token refresh interceptors + retry with exponential backoff",
             "svgRendering": "flutter_svg for branded TripThread logo assets",
             "secureStorage": "flutter_secure_storage on iOS, Android, and desktop. The Docker web UI stores the session in browser local storage (shared_preferences); WebCrypto writes were leaving the splash screen up after login.",
-            "mapping": "Mapbox (mapbox_maps_flutter 3.34.2) + geolocator/geocoding on iOS, Android, and web. A confirmed pin uses the device geocoder for a neighborhood or street name. Location posts show a Mapbox static thumbnail. Location permission is while-in-use only.",
+            "mapping": "Mapbox (mapbox_maps_flutter 3.34.2) + geolocator/geocoding on iOS, Android, and web. A confirmed pin uses the device geocoder for a neighborhood or street name. Location posts show a Mapbox static thumbnail. Location permission is while-in-use only. A post without a trip can use current location from compose, and place search is biased with that fix. Web location uses a fresh GPS reading because last-known position is not available in the browser.",
             "chat": "WebSocketChannel real-time sync with ChatSocketService + ChatProvider provider",
             "tripExpenses": "ExpenseProvider + TripMoneyPane PageView (thread page 0, Money page 1); add-expense sheet; settle-up mark-as-paid (final, no undo); splits locked after settlement",
             "dateDisplay": "Threads, comments, chats, and trip times use the device locale (language + region) from PlatformDispatcher. en_IN is day/month (20/3/2026, 20 Mar 2026). en_US is month/day (3/20/2026, Mar 20, 2026). en_GB is day/month with 24-hour time. Clock times follow the same locale. Material date pickers use that locale too."
@@ -910,7 +913,10 @@
             "screens/engagement/liked_by_screen.dart",
             "screens/home/home_screen.dart",
             "screens/notifications/notifications_screen.dart",
+            "screens/post/compose_post_screen.dart",
+            "screens/post/drafts_screen.dart",
             "screens/post/post_detail_screen.dart",
+            "screens/post/post_preview_screen.dart",
             "screens/profile/edit_profile_screen.dart",
             "screens/profile/follow_requests_screen.dart",
             "screens/profile/followers_following_screen.dart",
@@ -1767,6 +1773,45 @@
     "prTracking": {
         "merged": [
             {
+                "number": 87,
+                "title": "Show trip spend by category, payer, and personal share",
+                "merged_at": "2026-12-31",
+                "url": "https://github.com/bagariaraj23/Trav-Flut/pull/87",
+                "branch": "cursor/expense-analytics-ui",
+                "base": "main",
+                "keyFeatures": [
+                    "Trip spend by category, payer, and each member's own share",
+                    "Money pane Mine view"
+                ]
+            },
+            {
+                "number": 86,
+                "title": "Load display-sized cached photos without cropping",
+                "merged_at": "2026-12-31",
+                "url": "https://github.com/bagariaraj23/Trav-Flut/pull/86",
+                "branch": "cursor/media-image-performance",
+                "base": "main",
+                "keyFeatures": [
+                    "Display-sized Cloudinary URLs and CachedNetworkImage",
+                    "BoxFit.contain for feed photos",
+                    "Eager Cloudinary derivatives at 160, 480, and 1080",
+                    "APK version 1.0.0+9"
+                ]
+            },
+            {
+                "number": 85,
+                "title": "Fix trip replies, posting UX, and slow production API paths",
+                "merged_at": "2026-12-31",
+                "url": "https://github.com/bagariaraj23/Trav-Flut/pull/85",
+                "branch": "cursor/ux-thread-replies-api-fixes",
+                "base": "main",
+                "keyFeatures": [
+                    "Nested thread replies",
+                    "Consistent back navigation",
+                    "Faster Discover, feed, and trip reads"
+                ]
+            },
+            {
                 "number": 66,
                 "title": "Add a public landing page that opens the Flutter app",
                 "merged_at": "2026-11-21",
@@ -2422,32 +2467,17 @@
         ],
         "open": [
             {
-                "number": 67,
-                "title": "Home feed redesign: postcard, map-first, and thread-reel templates",
-                "state": "draft",
-                "url": "https://github.com/bagariaraj23/Trav-Flut/pull/67",
-                "base": "cursor/device-uploads-and-direct-posts-4ab7",
-                "head": "cursor/home-feed-redesign-8125",
-                "notes": "Stacked on #65. TemplateChoice on final posts and user_posts; feedCardPreview for threadPreview/mapPins; FinalPostFeedCard; post preview; Mapbox on direct posts; 9+ unread badges. Help FAQ and handbook updated on this branch.",
-                "keyFeatures": [
-                    "FinalPostTemplateChoice postcard | map_first | thread_reel",
-                    "feedCardPreview threadPreview and mapPins on home feed",
-                    "Compose preview screen and Mapbox location for direct posts",
-                    "AppIconBadge 9+ on messages, notifications, and trip chat"
-                ]
-            },
-            {
-                "number": 65,
-                "title": "Add phone photos and posts that are not tied to a trip",
+                "number": 89,
+                "title": "Restore original media URLs and current location on posts without a trip",
                 "state": "open",
-                "url": "https://github.com/bagariaraj23/Trav-Flut/pull/65",
+                "url": "https://github.com/bagariaraj23/Trav-Flut/pull/89",
                 "base": "main",
-                "head": "cursor/device-uploads-and-direct-posts-4ab7",
-                "notes": "Based on main after #66 merged. Phone/camera on final-post editor; user_posts direct posts merged into Home. Handbook and help FAQ cover phone uploads and posts without a trip. Stack parent for #67.",
+                "head": "cursor/fix-media-display",
+                "notes": "Loads original Cloudinary URLs because transformed delivery currently 404s. Restores cover/thumb BoxFit.cover and AspectRatio feed/thread photos. Adds current-location fetch on a post without a trip.",
                 "keyFeatures": [
-                    "Phone and camera upload on the final-post editor",
-                    "user_posts for a post that is not tied to a trip",
-                    "Home merges direct posts with final posts"
+                    "Original Cloudinary image and video URLs",
+                    "Cover and thumb BoxFit.cover",
+                    "Use current location on compose"
                 ]
             },
             {
@@ -2479,7 +2509,7 @@
         "plannedFeatures": 3,
         "totalPRs": 55,
         "mergedPRs": 51,
-        "openPRs": 4,
+        "openPRs": 3,
         "raceConditionFixes": {
             "total": 17,
             "fixed": 15,
@@ -2499,25 +2529,21 @@
             "lastRun": "2026-11-11",
             "notes": "2026-11-13: personalized final-post integration tests and scheduler draft tests passed (13). 2026-11-11: user-safety and chat integration tests passed (25). Flutter media_safety_test passed in the Flutter 3.38.5 container. Do not add platform-specific Rolldown bindings to root dependencies."
         },
-        "lastMergedFeature": "PR #60 merged to main on 2026-11-17 at 5:34 PM IST. It records #61, #62, and #63 and loads .env before the chat bundle.",
-        "notes": "Main includes personalized final posts, Restrict and Block, and the technical handbook, merged as #61, #62, and #63 on 2026-11-17 at 1:45 PM IST. A final post starts as one unpublished DRAFT per member, with up to 12 photos already on that trip. Restrict keeps the restrictor's photo, bio, and published posts on their profile. Home, Discover, live trips, and search omit those posts for the restricted person. Only a block hides photo and bio. PR #66 merged to main on 2026-11-21 at 12:53 PM IST. The open pull request is #65. Drafts #15 and #38 stay open. The handbook is documentations/technical. Migrations apply through the existing migrate-on-boot path. PR #60 is on main and loads .env at the top of server.cjs before the chat bundle is imported, so npm run dev sees DATABASE_URL, JWT_SECRET, and MAPBOX_ACCESS_TOKEN. Existing environment variables are left unchanged. #66 is the public landing page. Log in and Get started use NEXT_PUBLIC_APP_WEB_URL and open the Flutter web app. Support notes are emailed to SUPPORT_EMAIL and are not stored. Early access stores each email in early_access_requests. The landing ring shows early-access requests against 500 Android signups and 100 iPhone requests, and it moves when that visitor submits the form. The hero shows how many accounts exist, counted once when the page is rendered. Android signups are added to Firebase App Distribution when that project is configured, and the person receives an email with the download. iPhone signups are a request and do not get a download link. Chip-in stores a rupee or dollar amount and an optional name in chip_ins and opens Razorpay Checkout. After payment the browser opens /thanks, with confetti and the names of people who chipped in, then returns to the landing page. A payment that does not confirm stays on a failure message with a way back to try again. The card number is not stored. Early access, chip-in, and the support form are only on the landing site. The Flutter app does not show them. This branch is #65, based on main after #66 merged. A final-post draft can include a photo the author uploaded from their phone, and a direct post can carry a caption, those photos, and an optional location. Home merges those posts with final posts. Restrict hides them on Home the same way as final posts. Opening one by id still works. A road line between saved pins can come later with one cached Mapbox Directions call. A walked-path trace needs background location and stays deferred. 2026-11-28 IST: #67 documents feed templates, preview, badges; Help FAQ updated for direct posts, Postcard/Map/Threads layouts, and 9+ icon badges. No Docker Compose service changes; rebuild web + MAPBOX for map cards.",
+        "lastMergedFeature": "PR #87 merged to main on 2026-12-31 with #85 and #86. Main now has reply, posting, API, media-cache, and expense-analytics changes. The next APK is 1.0.0+10.",
+        "notes": "Main includes #85, #86, and #87, merged 2026-12-31. Direct posts, feed templates, expense analytics, and the landing page are on main. Drafts #15 and #38 stay open. After #86, transformed Cloudinary URLs 404 on this cloud, so this branch loads original upload URLs and restores cover/thumb BoxFit.cover. Feed and thread photos keep AspectRatio sizing so a thread card does not clip the photo. A post without a trip can fetch current location from compose. Rebuild Flutter web and the APK after this client change. No Docker Compose service changes.",
         "mainBranchStable": true,
         "activeStack": [
             {
-                "pr": 66,
-                "branch": "cursor/dev-server-load-env-4d04",
+                "pr": 87,
+                "branch": "cursor/expense-analytics-ui",
                 "base": "main",
-                "note": "Merged to main 2026-11-21"
+                "note": "Merged to main 2026-12-31"
             },
             {
-                "pr": 65,
-                "branch": "cursor/device-uploads-and-direct-posts-4ab7",
-                "base": "main"
-            },
-            {
-                "pr": 67,
-                "branch": "cursor/home-feed-redesign-8125",
-                "base": "cursor/device-uploads-and-direct-posts-4ab7"
+                "pr": 89,
+                "branch": "cursor/fix-media-display",
+                "base": "main",
+                "note": "Open: restore original Cloudinary URLs and cover fits, and fetch current location on a post without a trip"
             }
         ]
     },

@@ -1730,7 +1730,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
           tag: heroTag,
           child: AppNetworkImage(
             url: previewUrl,
-            fit: BoxFit.contain,
+            fit: BoxFit.cover,
             alreadySizedUrl: true,
             error: Container(
               color: Theme.of(context).colorScheme.onSurface.withValues(
@@ -2839,7 +2839,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
               url: media.url,
               width: 72,
               height: 72,
-              fit: BoxFit.contain,
+              fit: BoxFit.cover,
               error: Container(
                 color: Theme.of(context).colorScheme.onSurface.withValues(
                   alpha: Theme.of(context).brightness == Brightness.dark
@@ -2897,7 +2897,7 @@ class _TripThreadScreenState extends State<TripThreadScreen>
                 url: buildVideoThumbnailUrl(media.url, maxWidth: 360),
                 width: 72,
                 height: 72,
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
                 alreadySizedUrl: true,
                 error: Container(
                   color: Colors.black54,

@@ -1291,7 +1291,7 @@ class _TripsTabState extends State<TripsTab> {
                       url: coverUrl,
                       width: double.infinity,
                       height: 180,
-                      fit: BoxFit.contain,
+                      fit: BoxFit.cover,
                       error: _buildPlaceholderImage(context, trip),
                     );
                   }(),
@@ -1848,7 +1848,7 @@ class ProfileTab extends StatelessWidget {
                                                     url: coverUrl,
                                                     width: 64,
                                                     height: 64,
-                                                    fit: BoxFit.contain,
+                                                    fit: BoxFit.cover,
                                                     error: TripCoverPlaceholder(
                                                       title: trip.title,
                                                       destination: trip

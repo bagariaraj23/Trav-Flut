@@ -399,13 +399,13 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                                   url: _selectedCoverMedia!.url,
                                   height: 160,
                                   width: double.infinity,
-                                  fit: BoxFit.contain,
+                                  fit: BoxFit.cover,
                                 )
                               : LocalFileImage(
                                   path: _selectedCoverMedia!.url,
                                   height: 160,
                                   width: double.infinity,
-                                  fit: BoxFit.contain,
+                                  fit: BoxFit.cover,
                                 ),
                         ),
                         if (_isUploadingCover)

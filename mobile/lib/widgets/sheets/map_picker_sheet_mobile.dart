@@ -118,7 +118,9 @@ class _MapPickerModalState extends State<MapPickerModal> {
 
       final position = await _locationService.getCurrentLocation();
       if (position == null) {
-        throw Exception('Could not get your location');
+        throw Exception(
+          'Could not get your current location. Move the map to pick a place.',
+        );
       }
 
       final point = mapbox.Point(

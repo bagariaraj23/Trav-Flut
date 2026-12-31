@@ -188,7 +188,7 @@ class _ConversationMediaStripState extends State<ConversationMediaStrip> {
                       children: [
                         AppNetworkImage(
                           url: preview,
-                          fit: BoxFit.contain,
+                          fit: BoxFit.cover,
                           alreadySizedUrl: true,
                         ),
                         if (item.isVideo)
@@ -316,7 +316,7 @@ class _ChatMediaGridScreenState extends State<ChatMediaGridScreen> {
                   onTap: () => _open(index),
                   child: AppNetworkImage(
                     url: preview,
-                    fit: BoxFit.contain,
+                    fit: BoxFit.cover,
                     alreadySizedUrl: true,
                   ),
                 );

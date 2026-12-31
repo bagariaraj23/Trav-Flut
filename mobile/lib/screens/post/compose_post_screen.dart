@@ -5,9 +5,12 @@ import 'package:provider/provider.dart';
 import 'package:tripthread/models/place.dart';
 import 'package:tripthread/models/trip.dart';
 import 'package:tripthread/providers/auth_provider.dart';
+import 'package:tripthread/providers/place_provider.dart';
 import 'package:tripthread/screens/post/post_preview_screen.dart';
 import 'package:tripthread/services/api_service.dart';
 import 'package:tripthread/services/media_service.dart';
+import 'package:tripthread/utils/location_service.dart';
+import 'package:tripthread/utils/map_place_label.dart';
 import 'package:tripthread/utils/route_navigation.dart';
 import 'package:tripthread/utils/user_facing_error.dart';
 import 'package:tripthread/widgets/media/photo_reorder_strip.dart';
@@ -36,9 +39,11 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
   bool _loading = false;
   bool _uploading = false;
   bool _saving = false;
+  bool _locating = false;
   String? _error;
   int _uploadDone = 0;
   int _uploadTotal = 0;
+  final _locationService = LocationService();
 
   bool get _editing => (_draftId ?? widget.postId) != null;
   String? get _postId => _draftId ?? widget.postId;
@@ -47,7 +52,17 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
   void initState() {
     super.initState();
     _draftId = widget.postId;
-    if (_editing) _load();
+    if (_editing) {
+      _load();
+    } else {
+      _prefetchCurrentLocationIfAllowed();
+    }
+  }
+
+  Future<void> _prefetchCurrentLocationIfAllowed() async {
+    final allowed = await _locationService.hasGrantedPermission();
+    if (!allowed || !mounted) return;
+    await _applyCurrentLocation(silent: true);
   }
 
   @override
@@ -86,6 +101,9 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
       ..clear()
       ..addAll(post.curatedMedia);
     setState(() => _loading = false);
+    if (_latitude == null || _longitude == null) {
+      _prefetchCurrentLocationIfAllowed();
+    }
   }
 
   Future<void> _addPhotos({required bool fromCamera}) async {
@@ -184,6 +202,71 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
       _longitude = null;
       _placeId = null;
     });
+  }
+
+  Future<void> _applyCurrentLocation({bool silent = false}) async {
+    if (_locating) return;
+    if (silent &&
+        (_location.text.trim().isNotEmpty ||
+            (_latitude != null && _longitude != null))) {
+      return;
+    }
+    setState(() => _locating = true);
+    try {
+      final position = await _locationService.getCurrentLocation(
+        requestPermission: !silent,
+      );
+      if (position == null) {
+        throw Exception('Could not get your current location');
+      }
+      final label = await labelForPin(position.latitude, position.longitude);
+      final name = isFallbackPinTitle(label.title)
+          ? 'Current location'
+          : label.title;
+      Place? resolved;
+      if (mounted) {
+        resolved = await context.read<PlaceProvider>().resolvePlace(
+              Place(
+                id: '',
+                name: name,
+                address: label.subtitle,
+                lat: position.latitude,
+                lng: position.longitude,
+                placeType: PlaceType.poi,
+                source: PlaceSource.user,
+                createdAt: DateTime.now(),
+                updatedAt: DateTime.now(),
+              ),
+            );
+      }
+      if (!mounted) return;
+      if (silent &&
+          (_location.text.trim().isNotEmpty ||
+              (_latitude != null && _longitude != null))) {
+        return;
+      }
+      setState(() {
+        _location.text = resolved?.name ?? name;
+        _latitude = resolved?.lat ?? position.latitude;
+        _longitude = resolved?.lng ?? position.longitude;
+        _placeId = resolved?.id;
+      });
+    } catch (error) {
+      if (!mounted || silent) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingError(
+              error,
+              fallback:
+                  'Could not get your current location. Search or pick a place on the map.',
+            ),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
   }
 
   TripFinalPost _buildPreviewPost() {
@@ -364,6 +447,8 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
                 PlaceSearchField(
                   controller: _location,
                   hint: 'Search a place, if you want one',
+                  latitude: _latitude,
+                  longitude: _longitude,
                   onPlaceSelected: (place) {
                     setState(() {
                       _location.text = place.name;
@@ -373,6 +458,20 @@ class _ComposePostScreenState extends State<ComposePostScreen> {
                     });
                   },
                   onCleared: _clearLocation,
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _locating ? null : () => _applyCurrentLocation(),
+                  icon: _locating
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location),
+                  label: Text(
+                    _locating ? 'Getting current location…' : 'Use current location',
+                  ),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(

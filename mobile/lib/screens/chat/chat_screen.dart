@@ -1318,7 +1318,7 @@ class _MessageBubble extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         child: AppNetworkImage(
                           url: a.url,
-                          fit: BoxFit.contain,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),
@@ -1351,7 +1351,7 @@ class _MessageBubble extends StatelessWidget {
                           children: [
                             AppNetworkImage(
                               url: buildVideoThumbnailUrl(a.url, maxWidth: 800),
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
                               width: double.infinity,
                               height: 200,
                               alreadySizedUrl: true,

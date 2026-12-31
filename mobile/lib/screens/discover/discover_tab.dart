@@ -693,7 +693,7 @@ class _DiscoverTabState extends State<DiscoverTab> {
                 }
                 return AppNetworkImage(
                   url: coverUrl,
-                  fit: BoxFit.contain,
+                  fit: BoxFit.cover,
                   error: _buildTripPlaceholder(context, trip),
                 );
               }(),
